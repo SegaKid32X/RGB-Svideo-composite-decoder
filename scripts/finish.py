@@ -61,20 +61,51 @@ print('stitching vias', n)
 def silk(txt, x, y, size=1.0, rot=0, layer=pcbnew.F_SilkS):
     t = pcbnew.PCB_TEXT(b); t.SetText(txt); t.SetPosition(pcbnew.VECTOR2I(FROMMM(O + x), FROMMM(O + y)))
     t.SetLayer(layer); t.SetTextSize(pcbnew.VECTOR2I(FROMMM(size), FROMMM(size))); t.SetTextThickness(FROMMM(size * 0.15))
-    t.SetTextAngleDegrees(rot); b.Add(t); return t
+    t.SetTextAngleDegrees(rot)
+    if layer == pcbnew.B_SilkS: t.SetMirrored(True)
+    b.Add(t); return t
 for d in b.GetDrawings():                      # keep the title clear of the RCA references
     if isinstance(d, pcbnew.PCB_TEXT) and d.GetText().startswith('COMPOSITE'):
         d.SetPosition(pcbnew.VECTOR2I(FROMMM(O + 31.0), FROMMM(O + 46.0)))
+        d.SetText(d.GetText().replace('rev 2.0', 'rev 2.1'))
 labels = [silk('S-VIDEO', 13.8, 10.0, 0.8, 90),
           silk('VIDEO', 11.4, 26.5, 0.8, 90), silk('AUDIO L', 11.4, 39.5, 0.8, 90), silk('AUDIO R', 11.4, 52.5, 0.8, 90),
           silk('5V USB-C', 66.0, 67.8, 0.9),
           silk('PICO or pin-compatible clone', 25.5, 66.5, 1.0), silk('on 2.54 mm headers', 25.5, 68.3, 0.9),
           silk('< USB: firmware', 9.0, 70.5, 0.9),
           silk('Y G C G', 20.75, 8.4, 0.8),
-          silk('BTN LS LV G', 61.75, 9.0, 0.8),
-          silk('S-VID', 48.0, 1.4, 0.8), silk('VIDEO', 52.5, 1.4, 0.8),
+          silk('MENU', 41.0, 9.3, 0.8), silk('UP', 51.5, 9.3, 0.8), silk('DOWN', 62.0, 9.3, 0.8),
+          silk('S-VID', 55.6, 10.7, 0.8), silk('VIDEO', 55.6, 13.1, 0.8),
+          silk('PANEL', 68.7, 5.0, 0.8, 90), silk('OLED', 59.4, 16.3, 0.8), silk('GND VCC SCL SDA', 67.41, 19.0, 0.8),
+          silk('J7 PANEL  1 3V3  2 GND  3 SDA  4 SCL  5 MENU', 80.0, 11.8, 0.8, 0, pcbnew.B_SilkS),
+          silk('6 UP  7 DOWN  8 GND  9 LED S-VID  10 LED VIDEO', 80.0, 13.3, 0.8, 0, pcbnew.B_SilkS),
           silk('B16', 72.3, 48.2, 0.8), silk('S20', 72.3, 58.6, 0.8),
           silk('L>6', 76.5, 15.2, 0.8), silk('R>2', 76.5, 21.8, 0.8)]
+
+# J7's pin-1 triangle sits just below the box-header body; lift it 0.5 mm clear of R60/R61's pads
+for f in b.GetFootprints():
+    if f.GetReference() == 'J7':
+        for g in f.GraphicalItems():
+            if g.GetLayer() == pcbnew.F_SilkS and not isinstance(g, pcbnew.PCB_TEXT):
+                bb = g.GetBoundingBox()
+                if TOMM(bb.GetTop()) - O > 10.0:
+                    y0 = bb.GetTop()
+                    g.Move(pcbnew.VECTOR2I(0, FROMMM(-0.5)))          # footprint items may move in local axes:
+                    if g.GetBoundingBox().GetTop() == y0:              # undo and use the rotated vector
+                        g.Move(pcbnew.VECTOR2I(0, FROMMM(0.5)))
+                        g.Move(pcbnew.VECTOR2I(FROMMM(0.5), 0))
+                        if g.GetBoundingBox().GetTop() > y0:
+                            g.Move(pcbnew.VECTOR2I(FROMMM(-1.0), 0))
+
+# escape vias the router ended up not using (connected by a single stub on one layer): remove both
+removed = 0
+for v in [t for t in b.GetTracks() if isinstance(t, pcbnew.PCB_VIA) and t.GetNetname() != 'GND']:
+    touching = [t for t in b.GetTracks() if not isinstance(t, pcbnew.PCB_VIA) and t.GetNetCode() == v.GetNetCode()
+                and (t.GetStart() == v.GetPosition() or t.GetEnd() == v.GetPosition())]
+    if len({t.GetLayer() for t in touching}) <= 1 and len(touching) <= 1:
+        for t in touching + [v]: b.Remove(t)
+        removed += 1
+print('unused vias removed', removed)
 
 # the Pico's own outline runs along the board edge: drop its silk lines (fab layer keeps them)
 for f in b.GetFootprints():
@@ -99,7 +130,7 @@ for t in b.GetTracks():
     if isinstance(t, pcbnew.PCB_VIA): obst.append(box(t))
 for t in labels: obst.append(box(t))
 
-KEEP = lambda r: r.startswith(('U', 'J', 'Y', 'D', 'TP', 'SW')) or r in ('F1',)
+KEEP = lambda r: (r.startswith(('U', 'J', 'Y', 'D', 'TP', 'SW')) or r in ('F1',)) and r not in ('D5', 'D6')   # LEDs: silk labels name them
 moved = hidden = 0
 for f in sorted(b.GetFootprints(), key=lambda f: f.GetReference()):
     r = f.Reference(); ref = f.GetReference(); f.Value().SetVisible(False)

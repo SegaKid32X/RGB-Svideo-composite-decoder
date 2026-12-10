@@ -41,5 +41,9 @@ directly in KiCad, since the schematic and PCB are linked.
 
 Usage: `FR_JAR=/path/to/freerouting.jar ./pipeline.sh && ./make_outputs.sh`
 
+`edge_keepout.py` adds temporary no-track strips along the board edges before the DSN export, so the
+autorouter keeps copper at least 0.3 mm from the edge. `reroute_nets.py` rips up and re-routes chosen
+nets with everything else locked, which is handy for small fixes without a full re-route.
+
 `render.py` (quick matplotlib view of placement and routing) and `check_overlaps.py`
 (courtyard and silkscreen clashes) were used while iterating.

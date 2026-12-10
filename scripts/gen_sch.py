@@ -123,8 +123,8 @@ BLOCKS = [  # name, origin, width, members
     ('ENCODER  ADV7391 + DAC FILTERS', (315, 150), 260, lambda r: r in
         ('U7 C27 C28 C29 C30 C31 C32 C33 C34 C35 C36 R22 R23 R24 R25 R26 R27 R28 R29 R30 R31 R32 '
          'C37 C38 C39 C40 C41 C42 L2 L3 L4').split()),
-    ('CONTROLLER  Raspberry Pi Pico (or pin-compatible clone)', (20, 290), 280, lambda r: r in
-        'U13 SW1 D5 D6 R53 R54 J7 R55 R56'.split()),
+    ('CONTROLLER + FRONT PANEL  Raspberry Pi Pico (or pin-compatible clone)', (20, 290), 280, lambda r: r in
+        'U13 SW1 SW2 SW3 D5 D6 R53 R54 J7 R55 R56 R57 R58 R59 R60 R61 C50 J10'.split()),
 ]
 LABEL_W = lambda s: len(s) * 1.05 + 2.0
 

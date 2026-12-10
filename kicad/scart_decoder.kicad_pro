@@ -317,6 +317,10 @@
         "pattern": "1V8_P"
       },
       {
+        "netclass": "Supply",
+        "pattern": "P3V3"
+      },
+      {
         "netclass": "GND",
         "pattern": "GND"
       },

@@ -815,6 +815,7 @@
   "value": "74LVC1G86",
   "mpn": "SN74LVC1G86DBVR",
   "lcsc": "",
+  "note": "",
   "bom": true
  },
  {
@@ -910,25 +911,34 @@
  {
   "ref": "SW1",
   "fp": "Button_Switch_SMD:SW_SPST_PTS645",
-  "value": "INPUT",
+  "value": "MENU",
   "mpn": "PTS645SM43SMTR92",
   "lcsc": "",
-  "note": "press: swap input; hold 1.5 s: Auto; hold 5 s: picture position",
+  "note": "press: swap input / next menu item; hold 1.5 s: Auto / leave menu; hold 5 s: picture position",
+  "bom": true
+ },
+ {
+  "ref": "SW2",
+  "fp": "Button_Switch_SMD:SW_SPST_PTS645",
+  "value": "UP",
+  "mpn": "PTS645SM43SMTR92",
+  "lcsc": "",
+  "note": "picture menu up",
+  "bom": true
+ },
+ {
+  "ref": "SW3",
+  "fp": "Button_Switch_SMD:SW_SPST_PTS645",
+  "value": "DOWN",
+  "mpn": "PTS645SM43SMTR92",
+  "lcsc": "",
+  "note": "picture menu down",
   "bom": true
  },
  {
   "ref": "D5",
   "fp": "LED_SMD:LED_0603_1608Metric",
   "value": "S-VIDEO",
-  "mpn": "19-217/GHC-YR1S2/3T",
-  "lcsc": "",
-  "note": "green",
-  "bom": true
- },
- {
-  "ref": "D6",
-  "fp": "LED_SMD:LED_0603_1608Metric",
-  "value": "VIDEO",
   "mpn": "19-217/GHC-YR1S2/3T",
   "lcsc": "",
   "note": "green",
@@ -944,6 +954,15 @@
   "bom": true
  },
  {
+  "ref": "D6",
+  "fp": "LED_SMD:LED_0603_1608Metric",
+  "value": "VIDEO",
+  "mpn": "19-217/GHC-YR1S2/3T",
+  "lcsc": "",
+  "note": "green",
+  "bom": true
+ },
+ {
   "ref": "R54",
   "fp": "Resistor_SMD:R_0603_1608Metric",
   "value": "330",
@@ -954,11 +973,11 @@
  },
  {
   "ref": "J7",
-  "fp": "Connector_JST:JST_XH_B4B-XH-A_1x04_P2.50mm_Vertical",
+  "fp": "Connector_IDC:IDC-Header_2x05_P2.54mm_Vertical",
   "value": "PANEL",
-  "mpn": "B4B-XH-A(LF)(SN)",
+  "mpn": "DS1013-10S",
   "lcsc": "",
-  "note": "optional panel button (1-4) and LEDs (anodes 2/3, cathodes 4)",
+  "note": "optional front panel, keyed 2x5 2.54 mm box header: 1 3V3, 2 GND, 3 SDA, 4 SCL, 5 MENU, 6 UP, 7 DOWN, 8 GND, 9 LED S-Video, 10 LED Video (anodes; 1k on the board)",
   "bom": false
  },
  {
@@ -978,6 +997,69 @@
   "lcsc": "",
   "note": "panel LED",
   "bom": true
+ },
+ {
+  "ref": "R57",
+  "fp": "Resistor_SMD:R_0603_1608Metric",
+  "value": "4.7k",
+  "mpn": "0603WAF4701T5E",
+  "lcsc": "",
+  "note": "panel I2C pull-up",
+  "bom": true
+ },
+ {
+  "ref": "R58",
+  "fp": "Resistor_SMD:R_0603_1608Metric",
+  "value": "4.7k",
+  "mpn": "0603WAF4701T5E",
+  "lcsc": "",
+  "note": "panel I2C pull-up",
+  "bom": true
+ },
+ {
+  "ref": "R59",
+  "fp": "Resistor_SMD:R_0603_1608Metric",
+  "value": "10k",
+  "mpn": "0603WAF1002T5E",
+  "lcsc": "",
+  "note": "button pull-up",
+  "bom": true
+ },
+ {
+  "ref": "R60",
+  "fp": "Resistor_SMD:R_0603_1608Metric",
+  "value": "10k",
+  "mpn": "0603WAF1002T5E",
+  "lcsc": "",
+  "note": "button pull-up",
+  "bom": true
+ },
+ {
+  "ref": "R61",
+  "fp": "Resistor_SMD:R_0603_1608Metric",
+  "value": "10k",
+  "mpn": "0603WAF1002T5E",
+  "lcsc": "",
+  "note": "button pull-up",
+  "bom": true
+ },
+ {
+  "ref": "C50",
+  "fp": "Capacitor_SMD:C_0603_1608Metric",
+  "value": "1uF",
+  "mpn": "CL10A105KB8NNNC",
+  "lcsc": "",
+  "note": "panel 3V3 decoupling",
+  "bom": true
+ },
+ {
+  "ref": "J10",
+  "fp": "Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical",
+  "value": "OLED",
+  "mpn": "PinHeader_1x04_2.54mm",
+  "lcsc": "",
+  "note": "optional I2C OLED (SSD1306 0.96\"/0.91\" or SH1106 1.3\"): GND VCC SCL SDA - check the module pin order",
+  "bom": false
  },
  {
   "ref": "TP1",

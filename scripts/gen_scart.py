@@ -11,6 +11,9 @@ Signal path:
   (~2 V into 75 R), audio L/R pass-through on 3/1 (optional 6/2 via solder jumpers).
   csync = TVP5150 HSYNC xor VSYNC, polarity fixed negative by the Pico.
 Controller: Raspberry Pi Pico or a pin-compatible clone, on headers.
+Front panel: MENU/UP/DOWN buttons and two LEDs on the board; the same signals plus a separate I2C
+bus (Pico I2C1) for an optional OLED on a keyed 2x5 header (J7) and a 4-pin OLED header (J10).
+The panel side runs from the Pico's own 3V3 output.
 Power: USB-C 5 V (power only) -> PTC -> TVS -> Schottky -> VSYS -> LDOs (3.3 V digital,
 3.3 V analog, 1.8 V). The Pico's own USB can also power the board.
 SCART pin conventions follow SegaKid32X/Commodore-1960-Scart.
@@ -253,25 +256,44 @@ part('JP5', JP_OFF, 'R->2', 76.5, 20.0, 0, {'1': 'AUD_R', '2': 'S_AUDR_IN'}, bom
 # =========================================================================================
 PICO = {'39': 'VSYS', '6': 'SDA', '7': 'SCL', '9': 'TVP_RESETB', '10': 'TVP_PDN', '11': 'ADV_RESET',
         '14': 'VIN_SEL', '15': 'CSYNC_POL', '19': 'BTN', '21': 'LED_SV_G', '22': 'LED_CV_G',
-        '24': 'TVP_HS', '25': 'TVP_VS', '27': 'ADV_HS', '29': 'ADV_VS'}
+        '24': 'TVP_HS', '25': 'TVP_VS', '26': 'BTN_UP', '27': 'ADV_HS', '29': 'ADV_VS',
+        '31': 'PSDA', '32': 'PSCL', '34': 'BTN_DN', '36': 'P3V3'}     # GP20 UP, GP26/27 I2C1, GP28 DOWN, 3V3 out
 for g in ('3', '8', '13', '18', '23', '28', '33', '38'): PICO[g] = 'GND'
 part('U13', f'{LIBNAME}:RPi_Pico_TH', 'Raspberry Pi Pico', 0.0, BH - 0.5, 90, PICO, 'SC0915',
      note='Pico, Pico W, Pico 2 or any pin-compatible 40-pin clone, on 2.54 mm headers')
 
-# button + LEDs on the board, and the same signals on a panel header
-part('SW1', 'Button_Switch_SMD:SW_SPST_PTS645', 'INPUT', 41.0, 5.0, 0, {'1': 'BTN', '2': 'GND'}, 'PTS645SM43SMTR92',
-     note='press: swap input; hold 1.5 s: Auto; hold 5 s: picture position')
-part('D5', 'LED_SMD:LED_0603_1608Metric', 'S-VIDEO', 48.0, 3.4, 180, {'1': 'GND', '2': 'LED_SV'}, '19-217/GHC-YR1S2/3T',
+# front panel. On the board: MENU / UP / DOWN buttons and the two input LEDs. J7 (keyed 2x5 box
+# header) carries the same signals plus the panel I2C bus (GP26 SDA / GP27 SCL) and 3V3 for an OLED;
+# J10 takes an OLED module directly. The panel side is powered from the Pico's 3V3 output.
+SWFP = 'Button_Switch_SMD:SW_SPST_PTS645'
+part('SW1', SWFP, 'MENU', 41.0, 5.0, 0, {'1': 'BTN', '2': 'GND'}, 'PTS645SM43SMTR92',
+     note='press: swap input / next menu item; hold 1.5 s: Auto / leave menu; hold 5 s: picture position')
+part('SW2', SWFP, 'UP', 51.5, 5.0, 0, {'1': 'BTN_UP', '2': 'GND'}, 'PTS645SM43SMTR92', note='picture menu up')
+part('SW3', SWFP, 'DOWN', 62.0, 5.0, 0, {'1': 'BTN_DN', '2': 'GND'}, 'PTS645SM43SMTR92', note='picture menu down')
+part('D5', 'LED_SMD:LED_0603_1608Metric', 'S-VIDEO', 58.9, 10.7, 180, {'1': 'GND', '2': 'LED_SV'}, '19-217/GHC-YR1S2/3T',
      note='green')
-part('D6', 'LED_SMD:LED_0603_1608Metric', 'VIDEO', 52.5, 3.4, 180, {'1': 'GND', '2': 'LED_CV'}, '19-217/GHC-YR1S2/3T',
+R('R53', '330', 'LED_SV_G', 'LED_SV', 62.4, 10.7, 0, '0603WAF3300T5E')
+part('D6', 'LED_SMD:LED_0603_1608Metric', 'VIDEO', 58.9, 13.1, 180, {'1': 'GND', '2': 'LED_CV'}, '19-217/GHC-YR1S2/3T',
      note='green')
-R('R53', '330', 'LED_SV_G', 'LED_SV', 48.0, 6.2, 0, '0603WAF3300T5E')
-R('R54', '330', 'LED_CV_G', 'LED_CV', 52.5, 6.2, 0, '0603WAF3300T5E')
-part('J7', 'Connector_JST:JST_XH_B4B-XH-A_1x04_P2.50mm_Vertical', 'PANEL', 58.0, 4.2, 0,
-     {'1': 'BTN', '2': 'LED_SV_X', '3': 'LED_CV_X', '4': 'GND'}, 'B4B-XH-A(LF)(SN)', bom=False,
-     note='optional panel button (1-4) and LEDs (anodes 2/3, cathodes 4)')
-R('R55', '1k', 'LED_SV_G', 'LED_SV_X', 71.0, 3.4, 0, '0603WAF1001T5E', note='panel LED')
-R('R56', '1k', 'LED_CV_G', 'LED_CV_X', 71.0, 6.0, 0, '0603WAF1001T5E', note='panel LED')
+R('R54', '330', 'LED_CV_G', 'LED_CV', 62.4, 13.1, 0, '0603WAF3300T5E')
+part('J7', 'Connector_IDC:IDC-Header_2x05_P2.54mm_Vertical', 'PANEL', 76.0, 6.6, 90,
+     {'1': 'P3V3', '2': 'GND', '3': 'PSDA', '4': 'PSCL', '5': 'BTN', '6': 'BTN_UP', '7': 'BTN_DN', '8': 'GND',
+      '9': 'LED_SV_X', '10': 'LED_CV_X'}, 'DS1013-10S', bom=False,
+     note='optional front panel, keyed 2x5 2.54 mm box header: 1 3V3, 2 GND, 3 SDA, 4 SCL, 5 MENU, 6 UP, '
+          '7 DOWN, 8 GND, 9 LED S-Video, 10 LED Video (anodes; 1k on the board)')
+for i, (ref, val, a, b_, mpn, note) in enumerate((
+        ('R55', '1k', 'LED_SV_G', 'LED_SV_X', '0603WAF1001T5E', 'panel LED'),
+        ('R56', '1k', 'LED_CV_G', 'LED_CV_X', '0603WAF1001T5E', 'panel LED'),
+        ('R57', '4.7k', 'PSDA', 'P3V3', '0603WAF4701T5E', 'panel I2C pull-up'),
+        ('R58', '4.7k', 'PSCL', 'P3V3', '0603WAF4701T5E', 'panel I2C pull-up'),
+        ('R59', '10k', 'BTN', 'P3V3', '0603WAF1002T5E', 'button pull-up'),
+        ('R60', '10k', 'BTN_UP', 'P3V3', '0603WAF1002T5E', 'button pull-up'),
+        ('R61', '10k', 'BTN_DN', 'P3V3', '0603WAF1002T5E', 'button pull-up'))):
+    R(ref, val, a, b_, 65.2 + 1.9 * i, 12.3, 90, mpn, note=note)
+C('C50', '1uF', 'P3V3', 'GND', 78.5, 12.3, 90, mpn=CAP1U, note='panel 3V3 decoupling')
+part('J10', 'Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical', 'OLED', 63.6, 16.3, 90,
+     {'1': 'GND', '2': 'P3V3', '3': 'PSCL', '4': 'PSDA'}, 'PinHeader_1x04_2.54mm', bom=False,
+     note='optional I2C OLED (SSD1306 0.96"/0.91" or SH1106 1.3"): GND VCC SCL SDA - check the module pin order')
 
 # test points and mounting holes
 for i, (n, x, y) in enumerate((('VSYS', 90.5, 74.5), ('3V3_D', 40.5, 53.5), ('1V8', 70.5, 53.5),
@@ -307,7 +329,7 @@ def zone(layer, netname):
 zone(pcbnew.In1_Cu, 'GND')
 
 t = pcbnew.PCB_TEXT(board)
-t.SetText('COMPOSITE / S-VIDEO -> RGB SCART  rev 2.0\nSegaKid32X  2026-12-10')
+t.SetText('COMPOSITE / S-VIDEO -> RGB SCART  rev 2.1\nSegaKid32X  2026-12-10')
 t.SetPosition(P(31.0, 46.0)); t.SetLayer(pcbnew.F_SilkS)
 t.SetTextSize(pcbnew.VECTOR2I(mm(0.9), mm(0.9))); t.SetTextThickness(mm(0.15)); board.Add(t)
 board.Save(OUT)
@@ -330,7 +352,7 @@ pro = {
                      schematic_color="rgba(0, 0, 0, 0.000)") for (n, c, w, vd, vdr) in CLASSES],
     "meta": {"version": 3}, "net_colors": None, "netclass_assignments": None,
     "netclass_patterns": [{"netclass": "Power", "pattern": p} for p in ("VBUS", "V5_IN", "VSYS", "BLANK_R", "S_BLANK")] +
-      [{"netclass": "Supply", "pattern": p} for p in ("3V3_D", "3V3_A", "1V8", "1V8_A", "1V8_P")] +
+      [{"netclass": "Supply", "pattern": p} for p in ("3V3_D", "3V3_A", "1V8", "1V8_A", "1V8_P", "P3V3")] +
       [{"netclass": "GND", "pattern": "GND"}] +
       [{"netclass": "Video", "pattern": p} for p in
         ("CVBS_IN", "CVBS_H", "CVBS_AC", "Y_IN", "Y_H", "C_IN", "C_H", "C_AC", "AIP1A", "AIP1B",

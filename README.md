@@ -1,4 +1,4 @@
-# Composite / S-Video → RGB SCART decoder (rev 2.0)
+# Composite / S-Video → RGB SCART decoder (rev 2.1)
 
 A small standalone box that turns **composite or S-Video** into **RGB + composite sync + blanking +
 audio on a SCART socket**. Use it to drive RGB monitors, SCART TVs, or SCART adapters such as the
@@ -7,13 +7,15 @@ audio on a SCART socket**. Use it to drive RGB monitors, SCART TVs, or SCART ada
 ```
 S-Video / composite ─► TVP5150AM1 decoder ─BT.656─► ADV7391 encoder ─RGB─► SCART
                               │ HSYNC/VSYNC ─► XOR gates ─csync─┘
-           Raspberry Pi Pico (or a pin-compatible clone) runs both chips over I²C
+           Raspberry Pi Pico (or a pin-compatible clone) runs both chips over I²C,
+           plus MENU / UP / DOWN buttons and an optional OLED for the picture menu
 ```
 
 **Status:** designed, **not built or tested yet**.
-* The netlist was checked pin-for-pin against the schematic (350/350).
+* The netlist was checked pin-for-pin against the schematic (381/381 connected pins).
 * DRC is clean. The only remaining warnings are KiCad-library ones from the build machine.
-* The firmware runs in a simulator and compiles with MicroPython 1.29's `mpy-cross`.
+* The firmware runs in a simulator, including the menu and a model of the OLED controller, and
+  compiles with MicroPython 1.29's `mpy-cross`.
 * Register values come from the TI and ADI datasheets. They haven't been confirmed on hardware.
 
 | Top | Bottom |
@@ -21,7 +23,9 @@ S-Video / composite ─► TVP5150AM1 decoder ─BT.656─► ADV7391 encoder �
 | ![top](docs/render_top.png) | ![bottom](docs/render_bottom.png) |
 
 Rev 1.0 was an internal board for the AppleColor RGB monitor (A2M6014), with IIgs passthrough. Rev 2.0
-replaces it with this standalone SCART box. Rev 1.0 is still in the git history (commit `c669538`).
+replaced it with this standalone SCART box. Rev 2.1 adds UP/DOWN buttons, an OLED connection and a
+keyed front-panel header, so the picture can be adjusted without a computer. Rev 1.0 is still in the
+git history (commit `c669538`).
 
 ---
 
@@ -35,8 +39,9 @@ replaces it with this standalone SCART box. Rev 1.0 is still in the git history 
 | right | **J8** SCART OUT, female socket | wired like a source device (DVD player, VCR) |
 | bottom | **J6** USB-C | 5 V power only |
 | bottom | **U13** Pico | its USB port also powers the box, so you can set it up from one cable |
-| top | **SW1** button, **D5/D6** LEDs | |
-| top | **J7** PANEL (optional, 4-pin JST-XH) | BTN, S-Video LED, Video LED, GND, for a front-panel button and LEDs |
+| top | **SW1** MENU, **SW2** UP, **SW3** DOWN buttons, **D5/D6** LEDs | |
+| top | **J7** PANEL (optional, keyed 2×5 box header) | the same buttons and LEDs, plus 3.3 V and I²C for an OLED (see below) |
+| top | **J10** OLED (optional, 4-pin 2.54 mm header) | GND, VCC (3.3 V), SCL, SDA, for an OLED module on a jumper cable |
 | top | **J2** S-VIDEO AUX (optional, 4-pin JST-XH) | 1 Y, 2 GND, 3 C, 4 GND, to wire a panel-mount S-Video jack instead of J1 |
 
 ### SCART output pins
@@ -69,6 +74,38 @@ LVC gate through 270 Ω:
 
 There's no sync on green and no 5 V TTL drive into a low impedance.
 
+### Front panel (J7) and OLED (J10)
+
+J7 is a keyed 2×5 box header for a 10-way ribbon cable. Pin 1 is marked on the board, and the
+pinout is also printed on the back.
+
+| Pin | Signal | Pin | Signal |
+|---|---|---|---|
+| 1 | 3.3 V (for the OLED) | 2 | GND |
+| 3 | SDA (OLED) | 4 | SCL (OLED) |
+| 5 | MENU button | 6 | UP button |
+| 7 | DOWN button | 8 | GND |
+| 9 | S-Video LED anode (1 kΩ on board) | 10 | Video LED anode (1 kΩ on board) |
+
+* Wire the panel buttons from pins 5–7 to GND. They're in parallel with SW1–SW3 and have 10 kΩ
+  pull-ups on the board.
+* Wire the LED cathodes to GND.
+* The box header is keyed, so a ribbon plug only goes in one way. If you use loose wires instead,
+  check pin 1 before powering up.
+
+**OLED:** any 128×64 or 128×32 I²C module works:
+* 0.96" and 0.91" modules are usually SSD1306, the firmware default.
+* Most 1.3" modules are SH1106: set `OLED_TYPE = 'sh1106'`.
+* For a 0.91" module, set `OLED_HEIGHT = 32`.
+
+Plug it into J10 with a 4-wire jumper cable, or wire it to J7 pins 1–4. **Check your module's pin
+order before connecting.** J10 is GND-VCC-SCL-SDA, the most common order, but some modules swap GND
+and VCC.
+
+The display is optional; without one, the LEDs show what's happening. It has its own I²C bus
+(GP26/GP27) and runs from the Pico's 3.3 V output, so a panel cable or a bad module can't disturb the
+video chips.
+
 ---
 
 ## Power
@@ -86,10 +123,15 @@ Expected draw is around 0.2 A. That's an estimate, not a measurement.
 
 Any board with the **Raspberry Pi Pico's 40-pin layout** works: Pico, Pico W, Pico 2, Pico 2 W, and
 the AliExpress clones that copy that pinout (purple USB-C RP2040 boards, YD-RP2040 and the like).
-* The firmware uses only `machine.Pin`, `machine.I2C` and `machine.WDT`, with no chip-specific
-  registers. The same `main.py` runs on RP2040 and RP2350.
-* Only GP4–GP22, VSYS and GND are used. GP23–GP29, the on-board LED and the Pico's 3V3 pin are left
-  alone, so clones that wire those differently still work.
+* The firmware uses only `machine.Pin`, `machine.I2C`, `machine.WDT` and `framebuf`, with no
+  chip-specific registers. The same `main.py` runs on RP2040 and RP2350.
+* Pins used:
+  * GP4–GP22 and GP26–GP28
+  * 3V3 out (pin 36), which powers the panel side
+  * VSYS and GND
+
+  GP23–GP25, GP29 and the on-board LED are left alone, so clones that wire those differently still
+  work.
 
 Before you solder a clone in:
 1. **Check the pinout** against the official Pico pinout: GP0 on pin 1, GND on pins 3/8/13/18/23/28/33/38,
@@ -122,22 +164,56 @@ Before you solder a clone in:
 | `SHARPNESS` | `0` | peaking: 0 off, 1, 2, 3 (strongest) |
 | `PREFER` | `'svideo'` | which input Auto picks when both have a signal |
 | `EXTRA_STANDARDS` | `True` | also auto-detect PAL-M, PAL-N and NTSC 4.43; set `False` if an NTSC source ever comes out black-and-white |
+| `OLED_TYPE` | `'ssd1306'` | `'sh1106'` for most 1.3" modules |
+| `OLED_HEIGHT` | `64` | `32` for 0.91" modules |
+| `OLED_FLIP` | `False` | turns the display upside down |
+| `OLED_TIMEOUT` | `10` | seconds the status screen stays on after a change, then it switches off so it doesn't burn in; `0` keeps it on |
 | `DEBUG` | `True` | prints a status line every 2 s in the Thonny shell |
 | `USE_WATCHDOG` | `False` | reboots the board if the loop hangs; turn it on once everything works |
 
 ### Using it
 * **Auto** (power-up default): picks S-Video if it has a signal, otherwise composite. It re-scans when
   the signal drops. NTSC, PAL and SECAM are detected automatically, and the encoder follows.
-* **Short press:** switch to the other input and stay there (manual).
-* **Hold 1.5 s:** back to Auto. Both LEDs flash twice.
-* **Hold 5 s:** picture-position mode (see below).
+* **MENU short press:** switch to the other input and stay there (manual).
+* **MENU hold 1.5 s:** back to Auto. Both LEDs flash twice.
+* **MENU hold 5 s:** picture-position mode, for boards built without UP/DOWN (see below).
+* **UP or DOWN:** opens the picture menu (next section).
 * **LEDs:** solid means that input is selected and locked. Blinking means it's selected but has no
-  signal. Alternating means position mode.
+  signal. Alternating means a menu is open.
+* **OLED:** shows the input, Auto/Manual and the detected standard for `OLED_TIMEOUT` seconds after
+  anything changes, then switches off. Any button wakes it.
 
-### Picture controls
-The picture controls are decoder (TVP5150) registers, so they act on both inputs. The values at the top
-of `main.py` are the power-up defaults. To adjust while watching the screen, connect the Pico to a
-computer, open the Thonny shell and press Ctrl-C. The loop stops but the video keeps running. Then:
+### Picture menu
+The picture controls are decoder (TVP5150) registers, so they act on both inputs.
+
+1. Press **UP** or **DOWN** to open the menu at the last item you used. It starts at Saturation.
+2. **UP / DOWN** change the value. Hold to repeat; after 2 s it moves in bigger steps.
+3. **MENU** goes to the next item:
+
+   | # | Item | Range |
+   |---|---|---|
+   | 1 | Saturation | 0 (black and white) to 255 (about double), default 128 |
+   | 2 | Hue | ±180°, default 0; no effect on SECAM |
+   | 3 | Brightness | 0–255, default 128 |
+   | 4 | Contrast | 0–207, default 128; it also moves the black level, so recheck brightness |
+   | 5 | Sharpness | off, low, medium, high |
+   | 6 | Position | picture position against the sync (next section) |
+
+4. **UP + DOWN together** puts the current item back to its default.
+5. **Hold MENU 1.5 s**, or leave it alone for 10 s, to close. Changes are saved to `picture.json` on
+   the Pico and used at every power-up.
+
+With an OLED, the menu shows the item, its value, the default and a bar, and confirms with "Saved".
+Without one:
+* the LEDs alternate while the menu is open
+* each MENU press blinks the S-Video LED once per item number
+* both LEDs flash three times when it saves
+
+You watch the picture itself to judge the value.
+
+### Picture controls from a computer
+The values at the top of `main.py` are the power-up defaults. To adjust from the Thonny shell, press
+Ctrl-C. The loop stops but the video keeps running. Then:
 
 | Command | Does |
 |---|---|
@@ -147,18 +223,16 @@ computer, open the Thonny shell and press Ctrl-C. The loop stops but the video k
 | `defaults()` | deletes `picture.json` and goes back to the values in `main.py` |
 | `run()` | restarts the loop (or press reset) |
 
-There's no way to change brightness, colour or hue from the button. One button and two LEDs can't
-sensibly run a menu, and neither chip can draw an on-screen display.
-
 ### Picture position: check this first
 The sync is made from the TVP5150's HSYNC, but the ADV7391 delays the RGB by about 84 clocks
 (≈3 µs, from ADI's pipeline-delay table). `HSYNC_START = 0x76` delays the sync by 10 steps to match.
 
 TI's datasheet gives the register values but doesn't say in words which way they move the sync. So
 check the result on a screen. If the picture is off-centre or one side is cut off:
-* **With the button:** hold it 5 s, until the LEDs alternate. Each short press moves the picture one
-  step one way. Holding moves it the other way and repeats. Leave it alone for 8 s and it saves
-  (LEDs flash three times).
+* **In the menu:** item 6, Position. The value counts sync-delay steps: 0 is TI's default, and the
+  default here is +10.
+* **With MENU alone:** hold it 5 s, until the LEDs alternate. Each short press moves the picture one
+  step one way. Holding moves it the other way and repeats. Leave it alone for 8 s and it saves.
 * **From Thonny:** press Ctrl-C, then try `pic(hpos=0x70)`, `pic(hpos=0x7C)` and so on until it's
   right. Run `save()` to keep it.
 
@@ -173,8 +247,12 @@ Both ways save to `picture.json`, together with the other picture settings.
   * check that JP3 (blanking) is bridged
   * select the AV/RGB input by hand (pin 8 isn't driven)
 * **Picture rolls or won't hold:** scope **TP4** (CSYNC). Also try opening JP2.
-* **Black-and-white picture from an NTSC source:** check that `SATURATION` isn't 0, then set
+* **Black-and-white picture from an NTSC source:** check that Saturation isn't 0, then set
   `EXTRA_STANDARDS = False`.
+* **OLED stays blank:** the shell prints `OLED at 0x3C` at start-up when it finds one.
+  * If it doesn't, check the module's pin order and that it's an I²C module (4 pins), not SPI.
+  * If it's found but shows garbage or nothing, try `OLED_TYPE = 'sh1106'`, or `OLED_HEIGHT = 32`
+    for a 0.91" module.
 
 ---
 
@@ -185,7 +263,7 @@ Both ways save to `picture.json`, together with the other picture settings.
 * **Ground:** In1 is a solid ground plane, and the other layers carry ground pours.
 * **Mounting:** four M3 holes.
 
-**Machine-placed parts:** the SMD parts. LCSC numbers are filled in for the TVP5150AM1 and the
+**Machine-placed parts:** the SMD parts, including the three buttons. LCSC numbers are filled in for the TVP5150AM1 and the
 ADV7391. JLC's BOM tool matches the rest by manufacturer part number, so check each match. Also
 check stock on both video chips: ADI lists the ADV7391 as *not recommended for new designs*, so buy
 them while they're available.
@@ -199,7 +277,8 @@ them while they're available.
 | mini-DIN J1 | Same Sky (CUI) MD-40S or equivalent |
 | USB-C J6 | GCT USB4125-GF-A |
 | Pico U13 | on headers |
-| J2 and J7 | optional |
+| J7 | optional: any 2×5 2.54 mm box header (shrouded), e.g. Connfly DS1013-10S |
+| J10, J2 | optional: 4-pin 2.54 mm pin header; 4-pin JST-XH |
 
 ### Footprints to check before ordering
 * **SCART:** copied from the 1960 adapter, which was checked against three other footprints.
