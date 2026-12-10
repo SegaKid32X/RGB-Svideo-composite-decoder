@@ -115,6 +115,11 @@ Before you solder a clone in:
 | Setting | Default | What it does |
 |---|---|---|
 | `HSYNC_START` | `0x76` | picture position against the sync (see below) |
+| `BRIGHTNESS` | `128` | 0–255 |
+| `CONTRAST` | `128` | 0–207; it also shifts the black level, so re-check brightness after changing it |
+| `SATURATION` | `128` | 0 (black and white) to 255 (about double) |
+| `HUE` | `0` | −128 to 127 (−180° to +180°); works on NTSC and PAL, not SECAM |
+| `SHARPNESS` | `0` | peaking: 0 off, 1, 2, 3 (strongest) |
 | `PREFER` | `'svideo'` | which input Auto picks when both have a signal |
 | `EXTRA_STANDARDS` | `True` | also auto-detect PAL-M, PAL-N and NTSC 4.43; set `False` if an NTSC source ever comes out black-and-white |
 | `DEBUG` | `True` | prints a status line every 2 s in the Thonny shell |
@@ -129,6 +134,22 @@ Before you solder a clone in:
 * **LEDs:** solid means that input is selected and locked. Blinking means it's selected but has no
   signal. Alternating means position mode.
 
+### Picture controls
+The picture controls are decoder (TVP5150) registers, so they act on both inputs. The values at the top
+of `main.py` are the power-up defaults. To adjust while watching the screen, connect the Pico to a
+computer, open the Thonny shell and press Ctrl-C. The loop stops but the video keeps running. Then:
+
+| Command | Does |
+|---|---|
+| `pic()` | shows every setting |
+| `pic(saturation=150, hue=-6)` | changes any of them live (names as in the table above, plus `hpos`) |
+| `save()` | keeps the current settings in `picture.json` on the Pico; they're used at every power-up |
+| `defaults()` | deletes `picture.json` and goes back to the values in `main.py` |
+| `run()` | restarts the loop (or press reset) |
+
+There's no way to change brightness, colour or hue from the button. One button and two LEDs can't
+sensibly run a menu, and neither chip can draw an on-screen display.
+
 ### Picture position: check this first
 The sync is made from the TVP5150's HSYNC, but the ADV7391 delays the RGB by about 84 clocks
 (≈3 µs, from ADI's pipeline-delay table). `HSYNC_START = 0x76` delays the sync by 10 steps to match.
@@ -138,10 +159,10 @@ check the result on a screen. If the picture is off-centre or one side is cut of
 * **With the button:** hold it 5 s, until the LEDs alternate. Each short press moves the picture one
   step one way. Holding moves it the other way and repeats. Leave it alone for 8 s and it saves
   (LEDs flash three times).
-* **From Thonny:** press Ctrl-C (the video keeps running), then try `hpos(0x70)`, `hpos(0x7C)` and so
-  on until it's right. Run `save_hpos()` to keep it.
+* **From Thonny:** press Ctrl-C, then try `pic(hpos=0x70)`, `pic(hpos=0x7C)` and so on until it's
+  right. Run `save()` to keep it.
 
-The saved value lives in `hpos.txt` on the Pico. Delete that file to go back to `HSYNC_START`.
+Both ways save to `picture.json`, together with the other picture settings.
 
 ### Troubleshooting
 * **`I2C error during init … answering: …`** in the shell tells you which chip isn't responding:
@@ -152,7 +173,8 @@ The saved value lives in `hpos.txt` on the Pico. Delete that file to go back to 
   * check that JP3 (blanking) is bridged
   * select the AV/RGB input by hand (pin 8 isn't driven)
 * **Picture rolls or won't hold:** scope **TP4** (CSYNC). Also try opening JP2.
-* **Black-and-white picture from an NTSC source:** set `EXTRA_STANDARDS = False`.
+* **Black-and-white picture from an NTSC source:** check that `SATURATION` isn't 0, then set
+  `EXTRA_STANDARDS = False`.
 
 ---
 

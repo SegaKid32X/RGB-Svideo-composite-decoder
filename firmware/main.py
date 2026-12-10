@@ -16,19 +16,32 @@
 # LEDs     solid = that input is selected and has a signal; blinking = selected, no signal yet
 #
 # The USB serial console (Thonny shell) prints a status line every 2 s while DEBUG = True.
-# Ctrl-C stops the loop but the chips keep running, so you can poke them live:
-#   hpos(0x78)   move the picture (HSYNC start), save_hpos() keeps it
-#   status()     tvp_w(reg, val) / tvp_r(reg) / adv_w(reg, val) / adv_r(reg)
+# Ctrl-C stops the loop but the chips keep running, so you can adjust the picture live:
+#   pic()                          show the picture settings
+#   pic(saturation=150, hue=-6)    change any of them (names as in the settings below)
+#   save()                         keep the current ones (picture.json), used at every power-up
+#   defaults()                     forget the saved ones, back to the values in this file
+#   status(), tvp_w(reg, val), tvp_r(reg), adv_w(reg, val), adv_r(reg)
+# Type run() (or press the Pico's reset) to start the loop again.
 
 from machine import Pin, I2C, WDT
-import time
+import time, json, os
 
 # ------------------------------------------------------------------ settings --
 HSYNC_START = 0x76      # TVP5150 reg 0x16, picture position against the sync. 0x80 = TI default;
                         # each step below 0x80 delays the sync by 4 pixel clocks, above 0x80 advances it.
                         # The ADV7391 delays the RGB by ~84 x 27 MHz clocks (~3 us), so the sync
                         # needs ~10 steps of delay. Fine-tune with the button (position mode) or
-                        # hpos() in the shell; a saved value (hpos.txt) overrides this one.
+                        # pic(hpos=...) in the shell.
+# Picture controls (TVP5150 decoder, so they work on both inputs). These are the power-up values;
+# settings saved with save() or the button (picture.json on the board) take priority.
+BRIGHTNESS = 128        # reg 0x09: 0 (dark) .. 255 (bright), 128 = TI default
+CONTRAST = 128          # reg 0x0C: 0 .. 207, 128 = TI default. Contrast also moves the black level,
+                        # so re-check BRIGHTNESS after changing it
+SATURATION = 128        # reg 0x0A: 0 (black and white) .. 255 (about double), 128 = TI default
+HUE = 0                 # reg 0x0B: -128 (-180 deg) .. 127 (+180 deg), 0 = TI default. NTSC and PAL;
+                        # no effect on SECAM
+SHARPNESS = 0           # reg 0x08 peaking gain: 0 (off, TI default), 1 (x0.5), 2 (x1), 3 (x2)
 PREFER = 'svideo'       # 'svideo' or 'composite': which one Auto picks when both have a signal
 EXTRA_STANDARDS = True  # True: also auto-detect PAL-M, PAL-N and NTSC 4.43 (TI masks these by
                         # default). Set False if an NTSC source ever decodes black-and-white.
@@ -63,33 +76,77 @@ def adv_r(reg): return i2c.readfrom_mem(ADV_ADDR, reg, 1)[0]
 def log(*a):
     if DEBUG: print(*a)
 
-# ------------------------------------------------------------------ picture position --
-HPOS_FILE = 'hpos.txt'
+# ------------------------------------------------------------------ picture settings --
+PIC_FILE = 'picture.json'
+DEFAULTS = {'hpos': HSYNC_START, 'brightness': BRIGHTNESS, 'contrast': CONTRAST,
+            'saturation': SATURATION, 'hue': HUE, 'sharpness': SHARPNESS}
+LIMITS = {'hpos': (0x40, 0xC0), 'brightness': (0, 255), 'contrast': (0, 207),
+          'saturation': (0, 255), 'hue': (-128, 127), 'sharpness': (0, 3)}
+ORDER = ('hpos', 'brightness', 'contrast', 'saturation', 'hue', 'sharpness')
 
-def load_hpos():
+def _clamp(name, v):
+    lo, hi = LIMITS[name]
+    return max(lo, min(hi, int(v)))
+
+def load_picture():
+    cfg = {k: _clamp(k, v) for k, v in DEFAULTS.items()}
     try:
-        with open(HPOS_FILE) as f:
-            return max(0x40, min(0xC0, int(f.read().strip())))
-    except (OSError, ValueError):
-        return HSYNC_START
+        with open(PIC_FILE) as f:
+            saved = json.load(f)
+        for k in ORDER:
+            if k in saved:
+                cfg[k] = _clamp(k, saved[k])
+    except (OSError, ValueError, TypeError, AttributeError):
+        pass                                     # no file or a damaged one: use the defaults
+    return cfg
 
-hpos_val = load_hpos()
+picture = load_picture()
 
-def hpos(v=None):
-    """Set (and return) the HSYNC start register live. save_hpos() makes it stick."""
-    global hpos_val
-    if v is not None:
-        hpos_val = max(0x40, min(0xC0, v))
-        tvp_w(0x16, hpos_val)
-    return hpos_val
+def apply_picture(names=ORDER):
+    for k in names:
+        v = picture[k]
+        if k == 'hpos':
+            tvp_w(0x16, v)                       # HSYNC start
+        elif k == 'brightness':
+            tvp_w(0x09, v)
+        elif k == 'contrast':
+            tvp_w(0x0C, v)
+        elif k == 'saturation':
+            tvp_w(0x0A, v)
+        elif k == 'hue':
+            tvp_w(0x0B, v & 0xFF)                # two's complement: -128 -> 0x80
+        elif k == 'sharpness':
+            tvp_w(0x08, (tvp_r(0x08) & 0xF3) | (v << 2))   # peaking gain, bits 3:2
 
-def save_hpos():
+def pic(**changes):
+    """Show the picture settings, or change some live: pic(saturation=150, hue=-6)."""
+    bad = [k for k in changes if k not in LIMITS]
+    if bad:
+        print('unknown setting %s; use: %s' % (', '.join(bad), ', '.join(ORDER)))
+        return
+    for k, v in changes.items():
+        picture[k] = _clamp(k, v)
+    apply_picture([k for k in ORDER if k in changes])
+    print(', '.join(('%s=0x%02X' if k == 'hpos' else '%s=%d') % (k, picture[k]) for k in ORDER))
+
+def save():
+    """Keep the current picture settings across power cycles."""
     try:
-        with open(HPOS_FILE, 'w') as f:
-            f.write('%d\n' % hpos_val)
-        log('saved picture position 0x%02X' % hpos_val)
+        with open(PIC_FILE, 'w') as f:
+            json.dump(picture, f)
+        log('saved', PIC_FILE)
     except OSError as e:
-        log('could not save', HPOS_FILE, e)
+        log('could not save', PIC_FILE, e)
+
+def defaults():
+    """Forget the saved settings and go back to the values at the top of this file."""
+    try:
+        os.remove(PIC_FILE)
+    except OSError:
+        pass
+    picture.update({k: _clamp(k, v) for k, v in DEFAULTS.items()})
+    apply_picture()
+    pic()
 
 # ------------------------------------------------------------------ decoder ----
 cur_input = SVIDEO if PREFER == 'svideo' else COMPOSITE
@@ -102,7 +159,7 @@ def tvp_init():
     tvp_w(0x0D, 0x07)        # 8-bit 4:2:2 ITU-R BT.656 with embedded syncs, BT.601 code range
     tvp_w(0x04, 0xC0 if EXTRA_STANDARDS else 0xDC)   # autoswitch mask (0xDC = TI default)
     tvp_w(0x28, 0x00)        # video standard = autoswitch
-    tvp_w(0x16, hpos_val)    # HSYNC start (picture position)
+    apply_picture()          # position, brightness, contrast, saturation, hue, sharpness
     select_input(cur_input)
 
 def select_input(which):
@@ -221,7 +278,7 @@ def status():
         return
     print('mode', mode, '| input', NAME[cur_input], '| tvp88 %02X 8C %02X' % (s88, s8c),
           '| locked', (s88 & 0x06) == 0x06, '| %s lines' % (625 if adv_625 else 525),
-          '| csync_pol', csync_pol.value(), '| hpos 0x%02X' % hpos_val)
+          '| csync_pol', csync_pol.value(), '| hpos 0x%02X' % picture['hpos'])
 
 def flash_both(times=2):
     for _ in range(times):
@@ -259,13 +316,14 @@ def run():
         if mode == 'position':
             if ev in ('short', 'long', 'repeat') and hw_ok:
                 try:
-                    hpos(hpos_val + (1 if ev == 'short' else -1))
+                    picture['hpos'] = _clamp('hpos', picture['hpos'] + (1 if ev == 'short' else -1))
+                    apply_picture(('hpos',))
                 except OSError:
                     hw_ok = False
-                log('picture position 0x%02X' % hpos_val)
+                log('picture position 0x%02X' % picture['hpos'])
                 pos_last = now
             elif _b_t0 is None and time.ticks_diff(now, pos_last) > 8000:
-                save_hpos(); flash_both(3)
+                save(); flash_both(3)
                 mode = prev_mode; next_scan = 0
         elif ev == 'short' and hw_ok:
             mode = 'manual'
@@ -279,7 +337,7 @@ def run():
             flash_both(); log('auto mode')
         elif ev == 'longer':
             prev_mode, mode, pos_last = 'auto', 'position', now
-            swallow_press(); log('picture-position mode, now 0x%02X' % hpos_val)
+            swallow_press(); log('picture-position mode, now 0x%02X' % picture['hpos'])
 
         # --- chips: re-init if they stopped answering
         if not hw_ok and time.ticks_diff(now, next_retry) >= 0:
