@@ -1,0 +1,4 @@
+(fp_lib_table
+  (version 7)
+  (lib (name "a2m6014")(type "KiCad")(uri "${KIPRJMOD}/lib/a2m6014.pretty")(options "")(descr "Raspberry Pi Pico footprint for this board"))
+)

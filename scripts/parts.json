@@ -1,0 +1,1082 @@
+[
+ {
+  "ref": "J3",
+  "fp": "Connector_JST:JST_XH_B2B-XH-A_1x02_P2.50mm_Vertical",
+  "value": "B3 IN 9-24V",
+  "mpn": "B2B-XH-A(LF)(SN)",
+  "lcsc": "",
+  "note": "From CRT board C4 pin 2 (B3) / C603+",
+  "bom": true
+ },
+ {
+  "ref": "F1",
+  "fp": "Fuse:Fuse_1206_3216Metric",
+  "value": "0.5A",
+  "mpn": "0466.500NR",
+  "lcsc": "",
+  "note": "",
+  "bom": true
+ },
+ {
+  "ref": "D1",
+  "fp": "Diode_SMD:D_SMA",
+  "value": "SS34",
+  "mpn": "SS34",
+  "lcsc": "",
+  "note": "",
+  "bom": true
+ },
+ {
+  "ref": "D2",
+  "fp": "Diode_SMD:D_SMA",
+  "value": "SMAJ24A",
+  "mpn": "SMAJ24A",
+  "lcsc": "",
+  "note": "",
+  "bom": true
+ },
+ {
+  "ref": "C1",
+  "fp": "Capacitor_SMD:C_1206_3216Metric",
+  "value": "10uF 50V",
+  "mpn": "CL31A106KBHNNNE",
+  "lcsc": "",
+  "note": "",
+  "bom": true
+ },
+ {
+  "ref": "C2",
+  "fp": "Capacitor_SMD:C_0603_1608Metric",
+  "value": "100nF",
+  "mpn": "CL10B104KB8NNNC",
+  "lcsc": "",
+  "note": "",
+  "bom": true
+ },
+ {
+  "ref": "U1",
+  "fp": "Package_TO_SOT_SMD:TSOT-23-6",
+  "value": "AP63205WU",
+  "mpn": "AP63205WU-7",
+  "lcsc": "",
+  "note": "",
+  "bom": true
+ },
+ {
+  "ref": "C3",
+  "fp": "Capacitor_SMD:C_0603_1608Metric",
+  "value": "100nF",
+  "mpn": "CL10B104KB8NNNC",
+  "lcsc": "",
+  "note": "",
+  "bom": true
+ },
+ {
+  "ref": "L1",
+  "fp": "Inductor_SMD:L_Taiyo-Yuden_NR-40xx",
+  "value": "4.7uH",
+  "mpn": "NR4018T4R7M",
+  "lcsc": "",
+  "note": "",
+  "bom": true
+ },
+ {
+  "ref": "C4",
+  "fp": "Capacitor_SMD:C_0805_2012Metric",
+  "value": "22uF",
+  "mpn": "CL21A226MAQNNNE",
+  "lcsc": "",
+  "note": "",
+  "bom": true
+ },
+ {
+  "ref": "C5",
+  "fp": "Capacitor_SMD:C_0805_2012Metric",
+  "value": "22uF",
+  "mpn": "CL21A226MAQNNNE",
+  "lcsc": "",
+  "note": "",
+  "bom": true
+ },
+ {
+  "ref": "D3",
+  "fp": "Diode_SMD:D_SOD-123",
+  "value": "B5819W",
+  "mpn": "B5819W",
+  "lcsc": "",
+  "note": "",
+  "bom": true
+ },
+ {
+  "ref": "C6",
+  "fp": "Capacitor_SMD:C_0805_2012Metric",
+  "value": "10uF",
+  "mpn": "CL21A106KAYNNNE",
+  "lcsc": "",
+  "note": "",
+  "bom": true
+ },
+ {
+  "ref": "U2",
+  "fp": "Package_TO_SOT_SMD:SOT-23-5",
+  "value": "TLV75533 (3V3_D)",
+  "mpn": "TLV75533PDBVR",
+  "lcsc": "",
+  "note": "",
+  "bom": true
+ },
+ {
+  "ref": "C7",
+  "fp": "Capacitor_SMD:C_0603_1608Metric",
+  "value": "1uF",
+  "mpn": "CL10A105KB8NNNC",
+  "lcsc": "",
+  "note": "",
+  "bom": true
+ },
+ {
+  "ref": "C8",
+  "fp": "Capacitor_SMD:C_0805_2012Metric",
+  "value": "10uF",
+  "mpn": "CL21A106KAYNNNE",
+  "lcsc": "",
+  "note": "",
+  "bom": true
+ },
+ {
+  "ref": "U3",
+  "fp": "Package_TO_SOT_SMD:SOT-23-5",
+  "value": "TLV75533 (3V3_A)",
+  "mpn": "TLV75533PDBVR",
+  "lcsc": "",
+  "note": "",
+  "bom": true
+ },
+ {
+  "ref": "C9",
+  "fp": "Capacitor_SMD:C_0603_1608Metric",
+  "value": "1uF",
+  "mpn": "CL10A105KB8NNNC",
+  "lcsc": "",
+  "note": "",
+  "bom": true
+ },
+ {
+  "ref": "C10",
+  "fp": "Capacitor_SMD:C_0805_2012Metric",
+  "value": "10uF",
+  "mpn": "CL21A106KAYNNNE",
+  "lcsc": "",
+  "note": "",
+  "bom": true
+ },
+ {
+  "ref": "U4",
+  "fp": "Package_TO_SOT_SMD:SOT-23-5",
+  "value": "TLV75518 (1V8)",
+  "mpn": "TLV75518PDBVR",
+  "lcsc": "",
+  "note": "",
+  "bom": true
+ },
+ {
+  "ref": "C11",
+  "fp": "Capacitor_SMD:C_0603_1608Metric",
+  "value": "1uF",
+  "mpn": "CL10A105KB8NNNC",
+  "lcsc": "",
+  "note": "",
+  "bom": true
+ },
+ {
+  "ref": "C12",
+  "fp": "Capacitor_SMD:C_0805_2012Metric",
+  "value": "10uF",
+  "mpn": "CL21A106KAYNNNE",
+  "lcsc": "",
+  "note": "",
+  "bom": true
+ },
+ {
+  "ref": "FB1",
+  "fp": "Inductor_SMD:L_0603_1608Metric",
+  "value": "600R@100MHz",
+  "mpn": "BLM18PG601SN1D",
+  "lcsc": "",
+  "note": "",
+  "bom": true
+ },
+ {
+  "ref": "C13",
+  "fp": "Capacitor_SMD:C_0805_2012Metric",
+  "value": "10uF",
+  "mpn": "CL21A106KAYNNNE",
+  "lcsc": "",
+  "note": "",
+  "bom": true
+ },
+ {
+  "ref": "FB2",
+  "fp": "Inductor_SMD:L_0603_1608Metric",
+  "value": "600R@100MHz",
+  "mpn": "BLM18PG601SN1D",
+  "lcsc": "",
+  "note": "",
+  "bom": true
+ },
+ {
+  "ref": "C14",
+  "fp": "Capacitor_SMD:C_0805_2012Metric",
+  "value": "10uF",
+  "mpn": "CL21A106KAYNNNE",
+  "lcsc": "",
+  "note": "",
+  "bom": true
+ },
+ {
+  "ref": "J4",
+  "fp": "Connector_JST:JST_XH_B2B-XH-A_1x02_P2.50mm_Vertical",
+  "value": "COMPOSITE",
+  "mpn": "B2B-XH-A(LF)(SN)",
+  "lcsc": "",
+  "note": "To rear RCA jack (coax)",
+  "bom": true
+ },
+ {
+  "ref": "J5",
+  "fp": "Connector_JST:JST_XH_B4B-XH-A_1x04_P2.50mm_Vertical",
+  "value": "S-VIDEO",
+  "mpn": "B4B-XH-A(LF)(SN)",
+  "lcsc": "",
+  "note": "J5 1=Y 2=GND 3=C 4=GND; mini-DIN Y=pin3 C=pin4 GND=pins1,2",
+  "bom": true
+ },
+ {
+  "ref": "R1",
+  "fp": "Resistor_SMD:R_0603_1608Metric",
+  "value": "37.4",
+  "mpn": "RC0603FR-0737R4L",
+  "lcsc": "",
+  "note": "",
+  "bom": true
+ },
+ {
+  "ref": "R2",
+  "fp": "Resistor_SMD:R_0603_1608Metric",
+  "value": "37.4",
+  "mpn": "RC0603FR-0737R4L",
+  "lcsc": "",
+  "note": "",
+  "bom": true
+ },
+ {
+  "ref": "R3",
+  "fp": "Resistor_SMD:R_0603_1608Metric",
+  "value": "37.4",
+  "mpn": "RC0603FR-0737R4L",
+  "lcsc": "",
+  "note": "",
+  "bom": true
+ },
+ {
+  "ref": "R4",
+  "fp": "Resistor_SMD:R_0603_1608Metric",
+  "value": "37.4",
+  "mpn": "RC0603FR-0737R4L",
+  "lcsc": "",
+  "note": "",
+  "bom": true
+ },
+ {
+  "ref": "R5",
+  "fp": "Resistor_SMD:R_0603_1608Metric",
+  "value": "37.4",
+  "mpn": "RC0603FR-0737R4L",
+  "lcsc": "",
+  "note": "",
+  "bom": true
+ },
+ {
+  "ref": "R6",
+  "fp": "Resistor_SMD:R_0603_1608Metric",
+  "value": "37.4",
+  "mpn": "RC0603FR-0737R4L",
+  "lcsc": "",
+  "note": "",
+  "bom": true
+ },
+ {
+  "ref": "U5",
+  "fp": "Package_TO_SOT_SMD:SOT-23-6",
+  "value": "TS5A3159A",
+  "mpn": "TS5A3159ADBVR",
+  "lcsc": "",
+  "note": "",
+  "bom": true
+ },
+ {
+  "ref": "C15",
+  "fp": "Capacitor_SMD:C_0603_1608Metric",
+  "value": "100nF",
+  "mpn": "CL10B104KB8NNNC",
+  "lcsc": "",
+  "note": "",
+  "bom": true
+ },
+ {
+  "ref": "R7",
+  "fp": "Resistor_SMD:R_0603_1608Metric",
+  "value": "10k",
+  "mpn": "0603WAF1002T5E",
+  "lcsc": "",
+  "note": "",
+  "bom": true
+ },
+ {
+  "ref": "C16",
+  "fp": "Capacitor_SMD:C_0603_1608Metric",
+  "value": "100nF",
+  "mpn": "CL10B104KB8NNNC",
+  "lcsc": "",
+  "note": "S-Video Y -> AIP1A",
+  "bom": true
+ },
+ {
+  "ref": "C17",
+  "fp": "Capacitor_SMD:C_0603_1608Metric",
+  "value": "100nF",
+  "mpn": "CL10B104KB8NNNC",
+  "lcsc": "",
+  "note": "composite coupling (before switch)",
+  "bom": true
+ },
+ {
+  "ref": "C48",
+  "fp": "Capacitor_SMD:C_0603_1608Metric",
+  "value": "100nF",
+  "mpn": "CL10B104KB8NNNC",
+  "lcsc": "",
+  "note": "S-Video C coupling (before switch)",
+  "bom": true
+ },
+ {
+  "ref": "U6",
+  "fp": "Package_QFP:LQFP-32_5x5mm_P0.5mm",
+  "value": "TVP5150AM1",
+  "mpn": "TVP5150AM1IPBSR",
+  "lcsc": "C330404",
+  "note": "",
+  "bom": true
+ },
+ {
+  "ref": "Y1",
+  "fp": "Crystal:Crystal_SMD_3225-4Pin_3.2x2.5mm",
+  "value": "14.31818MHz",
+  "mpn": "ABM8-14.31818MHZ-B2-T",
+  "lcsc": "",
+  "note": "CL 18 pF, +/-50 ppm or better",
+  "bom": true
+ },
+ {
+  "ref": "C18",
+  "fp": "Capacitor_SMD:C_0603_1608Metric",
+  "value": "33pF",
+  "mpn": "0603CG330J500NT",
+  "lcsc": "",
+  "note": "",
+  "bom": true
+ },
+ {
+  "ref": "C19",
+  "fp": "Capacitor_SMD:C_0603_1608Metric",
+  "value": "33pF",
+  "mpn": "0603CG330J500NT",
+  "lcsc": "",
+  "note": "",
+  "bom": true
+ },
+ {
+  "ref": "R8",
+  "fp": "Resistor_SMD:R_0603_1608Metric",
+  "value": "100k",
+  "mpn": "0603WAF1003T5E",
+  "lcsc": "",
+  "note": "",
+  "bom": true
+ },
+ {
+  "ref": "C20",
+  "fp": "Capacitor_SMD:C_0603_1608Metric",
+  "value": "1uF",
+  "mpn": "CL10A105KB8NNNC",
+  "lcsc": "",
+  "note": "",
+  "bom": true
+ },
+ {
+  "ref": "C21",
+  "fp": "Capacitor_SMD:C_0603_1608Metric",
+  "value": "1uF",
+  "mpn": "CL10A105KB8NNNC",
+  "lcsc": "",
+  "note": "",
+  "bom": true
+ },
+ {
+  "ref": "C22",
+  "fp": "Capacitor_SMD:C_0603_1608Metric",
+  "value": "1uF",
+  "mpn": "CL10A105KB8NNNC",
+  "lcsc": "",
+  "note": "",
+  "bom": true
+ },
+ {
+  "ref": "C23",
+  "fp": "Capacitor_SMD:C_0603_1608Metric",
+  "value": "100nF",
+  "mpn": "CL10B104KB8NNNC",
+  "lcsc": "",
+  "note": "CH_AVDD pin 32",
+  "bom": true
+ },
+ {
+  "ref": "C24",
+  "fp": "Capacitor_SMD:C_0603_1608Metric",
+  "value": "100nF",
+  "mpn": "CL10B104KB8NNNC",
+  "lcsc": "",
+  "note": "PLL_AVDD pin 4",
+  "bom": true
+ },
+ {
+  "ref": "C25",
+  "fp": "Capacitor_SMD:C_0603_1608Metric",
+  "value": "100nF",
+  "mpn": "CL10B104KB8NNNC",
+  "lcsc": "",
+  "note": "DVDD pin 20",
+  "bom": true
+ },
+ {
+  "ref": "C26",
+  "fp": "Capacitor_SMD:C_0603_1608Metric",
+  "value": "100nF",
+  "mpn": "CL10B104KB8NNNC",
+  "lcsc": "",
+  "note": "IO_DVDD pin 10",
+  "bom": true
+ },
+ {
+  "ref": "R9",
+  "fp": "Resistor_SMD:R_0603_1608Metric",
+  "value": "10k",
+  "mpn": "0603WAF1002T5E",
+  "lcsc": "",
+  "note": "",
+  "bom": true
+ },
+ {
+  "ref": "R10",
+  "fp": "Resistor_SMD:R_0603_1608Metric",
+  "value": "10k",
+  "mpn": "0603WAF1002T5E",
+  "lcsc": "",
+  "note": "",
+  "bom": true
+ },
+ {
+  "ref": "R11",
+  "fp": "Resistor_SMD:R_0603_1608Metric",
+  "value": "10k",
+  "mpn": "0603WAF1002T5E",
+  "lcsc": "",
+  "note": "I2CSEL=0 -> TVP5150 at 0xB8",
+  "bom": true
+ },
+ {
+  "ref": "R12",
+  "fp": "Resistor_SMD:R_0603_1608Metric",
+  "value": "10k",
+  "mpn": "0603WAF1002T5E",
+  "lcsc": "",
+  "note": "",
+  "bom": true
+ },
+ {
+  "ref": "R21",
+  "fp": "Resistor_SMD:R_0603_1608Metric",
+  "value": "33",
+  "mpn": "0603WAF330JT5E",
+  "lcsc": "",
+  "note": "",
+  "bom": true
+ },
+ {
+  "ref": "U7",
+  "fp": "Package_DFN_QFN:QFN-32-1EP_5x5mm_P0.5mm_EP3.1x3.1mm_ThermalVias",
+  "value": "ADV7391",
+  "mpn": "ADV7391BCPZ",
+  "lcsc": "C662283",
+  "note": "",
+  "bom": true
+ },
+ {
+  "ref": "C27",
+  "fp": "Capacitor_SMD:C_0603_1608Metric",
+  "value": "100nF",
+  "mpn": "CL10B104KB8NNNC",
+  "lcsc": "",
+  "note": "VDD_IO pin 1",
+  "bom": true
+ },
+ {
+  "ref": "C28",
+  "fp": "Capacitor_SMD:C_0603_1608Metric",
+  "value": "100nF",
+  "mpn": "CL10B104KB8NNNC",
+  "lcsc": "",
+  "note": "VDD pin 5 (fed through escape via)",
+  "bom": true
+ },
+ {
+  "ref": "C29",
+  "fp": "Capacitor_SMD:C_0603_1608Metric",
+  "value": "100nF",
+  "mpn": "CL10B104KB8NNNC",
+  "lcsc": "",
+  "note": "VDD pin 28",
+  "bom": true
+ },
+ {
+  "ref": "C32",
+  "fp": "Capacitor_SMD:C_0603_1608Metric",
+  "value": "100nF",
+  "mpn": "CL10B104KB8NNNC",
+  "lcsc": "",
+  "note": "VAA pin 19",
+  "bom": true
+ },
+ {
+  "ref": "C33",
+  "fp": "Capacitor_SMD:C_0805_2012Metric",
+  "value": "10uF",
+  "mpn": "CL21A106KAYNNNE",
+  "lcsc": "",
+  "note": "",
+  "bom": true
+ },
+ {
+  "ref": "C30",
+  "fp": "Capacitor_SMD:C_0603_1608Metric",
+  "value": "100nF",
+  "mpn": "CL10B104KB8NNNC",
+  "lcsc": "",
+  "note": "PVDD pin 17",
+  "bom": true
+ },
+ {
+  "ref": "C31",
+  "fp": "Capacitor_SMD:C_0603_1608Metric",
+  "value": "1uF",
+  "mpn": "CL10A105KB8NNNC",
+  "lcsc": "",
+  "note": "",
+  "bom": true
+ },
+ {
+  "ref": "C34",
+  "fp": "Capacitor_SMD:C_0603_1608Metric",
+  "value": "12nF C0G",
+  "mpn": "GRM1885C1H123JA01D",
+  "lcsc": "",
+  "note": "PLL loop filter to PVDD",
+  "bom": true
+ },
+ {
+  "ref": "R22",
+  "fp": "Resistor_SMD:R_0603_1608Metric",
+  "value": "169",
+  "mpn": "RC0603FR-07169RL",
+  "lcsc": "",
+  "note": "PLL loop filter",
+  "bom": true
+ },
+ {
+  "ref": "C35",
+  "fp": "Capacitor_SMD:C_0603_1608Metric",
+  "value": "150nF",
+  "mpn": "CL10B154KB8NNNC",
+  "lcsc": "",
+  "note": "PLL loop filter to PVDD",
+  "bom": true
+ },
+ {
+  "ref": "C36",
+  "fp": "Capacitor_SMD:C_0603_1608Metric",
+  "value": "2.2nF C0G",
+  "mpn": "GRM1885C1H222JA01D",
+  "lcsc": "",
+  "note": "COMP to VAA",
+  "bom": true
+ },
+ {
+  "ref": "R23",
+  "fp": "Resistor_SMD:R_0603_1608Metric",
+  "value": "510",
+  "mpn": "RC0603FR-07510RL",
+  "lcsc": "",
+  "note": "full-drive DACs",
+  "bom": true
+ },
+ {
+  "ref": "R24",
+  "fp": "Resistor_SMD:R_0603_1608Metric",
+  "value": "10k",
+  "mpn": "0603WAF1002T5E",
+  "lcsc": "",
+  "note": "",
+  "bom": true
+ },
+ {
+  "ref": "R25",
+  "fp": "Resistor_SMD:R_0603_1608Metric",
+  "value": "10k",
+  "mpn": "0603WAF1002T5E",
+  "lcsc": "",
+  "note": "",
+  "bom": true
+ },
+ {
+  "ref": "R26",
+  "fp": "Resistor_SMD:R_0603_1608Metric",
+  "value": "10k",
+  "mpn": "0603WAF1002T5E",
+  "lcsc": "",
+  "note": "",
+  "bom": true
+ },
+ {
+  "ref": "R27",
+  "fp": "Resistor_SMD:R_0603_1608Metric",
+  "value": "10k",
+  "mpn": "0603WAF1002T5E",
+  "lcsc": "",
+  "note": "",
+  "bom": true
+ },
+ {
+  "ref": "R28",
+  "fp": "Resistor_SMD:R_0603_1608Metric",
+  "value": "2.2k",
+  "mpn": "0603WAF2201T5E",
+  "lcsc": "",
+  "note": "",
+  "bom": true
+ },
+ {
+  "ref": "R29",
+  "fp": "Resistor_SMD:R_0603_1608Metric",
+  "value": "2.2k",
+  "mpn": "0603WAF2201T5E",
+  "lcsc": "",
+  "note": "",
+  "bom": true
+ },
+ {
+  "ref": "R30",
+  "fp": "Resistor_SMD:R_0603_1608Metric",
+  "value": "75",
+  "mpn": "RC0603FR-0775RL",
+  "lcsc": "",
+  "note": "",
+  "bom": true
+ },
+ {
+  "ref": "C37",
+  "fp": "Capacitor_SMD:C_0603_1608Metric",
+  "value": "150pF C0G",
+  "mpn": "0603CG151J500NT",
+  "lcsc": "",
+  "note": "",
+  "bom": true
+ },
+ {
+  "ref": "L2",
+  "fp": "Inductor_SMD:L_0805_2012Metric",
+  "value": "1.5uH",
+  "mpn": "LQM21NN1R5K10D",
+  "lcsc": "",
+  "note": "",
+  "bom": true
+ },
+ {
+  "ref": "C38",
+  "fp": "Capacitor_SMD:C_0603_1608Metric",
+  "value": "150pF C0G",
+  "mpn": "0603CG151J500NT",
+  "lcsc": "",
+  "note": "",
+  "bom": true
+ },
+ {
+  "ref": "R31",
+  "fp": "Resistor_SMD:R_0603_1608Metric",
+  "value": "75",
+  "mpn": "RC0603FR-0775RL",
+  "lcsc": "",
+  "note": "",
+  "bom": true
+ },
+ {
+  "ref": "C39",
+  "fp": "Capacitor_SMD:C_0603_1608Metric",
+  "value": "150pF C0G",
+  "mpn": "0603CG151J500NT",
+  "lcsc": "",
+  "note": "",
+  "bom": true
+ },
+ {
+  "ref": "L3",
+  "fp": "Inductor_SMD:L_0805_2012Metric",
+  "value": "1.5uH",
+  "mpn": "LQM21NN1R5K10D",
+  "lcsc": "",
+  "note": "",
+  "bom": true
+ },
+ {
+  "ref": "C40",
+  "fp": "Capacitor_SMD:C_0603_1608Metric",
+  "value": "150pF C0G",
+  "mpn": "0603CG151J500NT",
+  "lcsc": "",
+  "note": "",
+  "bom": true
+ },
+ {
+  "ref": "R32",
+  "fp": "Resistor_SMD:R_0603_1608Metric",
+  "value": "75",
+  "mpn": "RC0603FR-0775RL",
+  "lcsc": "",
+  "note": "",
+  "bom": true
+ },
+ {
+  "ref": "C41",
+  "fp": "Capacitor_SMD:C_0603_1608Metric",
+  "value": "150pF C0G",
+  "mpn": "0603CG151J500NT",
+  "lcsc": "",
+  "note": "",
+  "bom": true
+ },
+ {
+  "ref": "L4",
+  "fp": "Inductor_SMD:L_0805_2012Metric",
+  "value": "1.5uH",
+  "mpn": "LQM21NN1R5K10D",
+  "lcsc": "",
+  "note": "",
+  "bom": true
+ },
+ {
+  "ref": "C42",
+  "fp": "Capacitor_SMD:C_0603_1608Metric",
+  "value": "150pF C0G",
+  "mpn": "0603CG151J500NT",
+  "lcsc": "",
+  "note": "",
+  "bom": true
+ },
+ {
+  "ref": "U9",
+  "fp": "Package_TO_SOT_SMD:SOT-23-5",
+  "value": "74LVC1G86",
+  "mpn": "SN74LVC1G86DBVR",
+  "lcsc": "",
+  "note": "",
+  "bom": true
+ },
+ {
+  "ref": "C43",
+  "fp": "Capacitor_SMD:C_0603_1608Metric",
+  "value": "100nF",
+  "mpn": "CL10B104KB8NNNC",
+  "lcsc": "",
+  "note": "",
+  "bom": true
+ },
+ {
+  "ref": "U10",
+  "fp": "Package_TO_SOT_SMD:SOT-23-5",
+  "value": "74LVC1G86",
+  "mpn": "SN74LVC1G86DBVR",
+  "lcsc": "",
+  "note": "",
+  "bom": true
+ },
+ {
+  "ref": "C44",
+  "fp": "Capacitor_SMD:C_0603_1608Metric",
+  "value": "100nF",
+  "mpn": "CL10B104KB8NNNC",
+  "lcsc": "",
+  "note": "",
+  "bom": true
+ },
+ {
+  "ref": "R33",
+  "fp": "Resistor_SMD:R_0603_1608Metric",
+  "value": "10k",
+  "mpn": "0603WAF1002T5E",
+  "lcsc": "",
+  "note": "",
+  "bom": true
+ },
+ {
+  "ref": "JP1",
+  "fp": "Jumper:SolderJumper-3_P1.3mm_Bridged12_RoundedPad1.0x1.5mm",
+  "value": "CSYNC SRC",
+  "mpn": "",
+  "lcsc": "",
+  "note": "1-2 (default): XOR gates; 2-3: Pico PIO csync",
+  "bom": false
+ },
+ {
+  "ref": "U8",
+  "fp": "Package_SO:SOIC-16_3.9x9.9mm_P1.27mm",
+  "value": "SN74CBT3257",
+  "mpn": "SN74CBT3257DR",
+  "lcsc": "",
+  "note": "",
+  "bom": true
+ },
+ {
+  "ref": "C45",
+  "fp": "Capacitor_SMD:C_0603_1608Metric",
+  "value": "100nF",
+  "mpn": "CL10B104KB8NNNC",
+  "lcsc": "",
+  "note": "",
+  "bom": true
+ },
+ {
+  "ref": "R34",
+  "fp": "Resistor_SMD:R_0603_1608Metric",
+  "value": "10k",
+  "mpn": "0603WAF1002T5E",
+  "lcsc": "",
+  "note": "default = IIgs if the Pico is not running",
+  "bom": true
+ },
+ {
+  "ref": "U11",
+  "fp": "Package_TO_SOT_SMD:SOT-23-5",
+  "value": "74AHCT1G125",
+  "mpn": "SN74AHCT1G125DBVR",
+  "lcsc": "",
+  "note": "",
+  "bom": true
+ },
+ {
+  "ref": "C46",
+  "fp": "Capacitor_SMD:C_0603_1608Metric",
+  "value": "100nF",
+  "mpn": "CL10B104KB8NNNC",
+  "lcsc": "",
+  "note": "",
+  "bom": true
+ },
+ {
+  "ref": "R35",
+  "fp": "Resistor_SMD:R_0603_1608Metric",
+  "value": "47",
+  "mpn": "0603WAF470JT5E",
+  "lcsc": "",
+  "note": "",
+  "bom": true
+ },
+ {
+  "ref": "U12",
+  "fp": "Package_TO_SOT_SMD:SOT-23-5",
+  "value": "74LVC1G17",
+  "mpn": "SN74LVC1G17DBVR",
+  "lcsc": "",
+  "note": "",
+  "bom": true
+ },
+ {
+  "ref": "C47",
+  "fp": "Capacitor_SMD:C_0603_1608Metric",
+  "value": "100nF",
+  "mpn": "CL10B104KB8NNNC",
+  "lcsc": "",
+  "note": "",
+  "bom": true
+ },
+ {
+  "ref": "R36",
+  "fp": "Resistor_SMD:R_0603_1608Metric",
+  "value": "10k",
+  "mpn": "0603WAF1002T5E",
+  "lcsc": "",
+  "note": "reads low when no IIgs",
+  "bom": true
+ },
+ {
+  "ref": "U14",
+  "fp": "Package_TO_SOT_SMD:SOT-23-6",
+  "value": "SRV05-4",
+  "mpn": "SRV05-4-P-T7",
+  "lcsc": "",
+  "note": "ESD on rear 15-pin lines; pin 5 (VP) deliberately unconnected",
+  "bom": true
+ },
+ {
+  "ref": "J1",
+  "fp": "Connector_JST:JST_XH_B9B-XH-A_1x09_P2.50mm_Vertical",
+  "value": "FROM 15-PIN (IIgs)",
+  "mpn": "B9B-XH-A(LF)(SN)",
+  "lcsc": "",
+  "note": "1 SYNC, 3 R, 5 G, 7 B, 4/6/8/9 GND, 2 NC (same as CRT board C1)",
+  "bom": true
+ },
+ {
+  "ref": "J2",
+  "fp": "Connector_JST:JST_XH_B9B-XH-A_1x09_P2.50mm_Vertical",
+  "value": "TO CRT BOARD C1",
+  "mpn": "B9B-XH-A(LF)(SN)",
+  "lcsc": "",
+  "note": "1 SYNC, 3 R, 5 G, 7 B, 4/6/8/9 GND, 2 NC",
+  "bom": true
+ },
+ {
+  "ref": "U13",
+  "fp": "a2m6014:RPi_Pico_TH",
+  "value": "Raspberry Pi Pico",
+  "mpn": "SC0915",
+  "lcsc": "",
+  "note": "Raspberry Pi Pico (RP2040); hand-solder or socket",
+  "bom": true
+ },
+ {
+  "ref": "J6",
+  "fp": "Connector_JST:JST_XH_B3B-XH-A_1x03_P2.50mm_Vertical",
+  "value": "SWITCH",
+  "mpn": "B3B-XH-A(LF)(SN)",
+  "lcsc": "",
+  "note": "ON-OFF-ON toggle: up IIgs, centre Auto, down Video",
+  "bom": true
+ },
+ {
+  "ref": "J7",
+  "fp": "Connector_JST:JST_XH_B3B-XH-A_1x03_P2.50mm_Vertical",
+  "value": "LEDS",
+  "mpn": "B3B-XH-A(LF)(SN)",
+  "lcsc": "",
+  "note": "optional panel LEDs (anodes on 1/2)",
+  "bom": true
+ },
+ {
+  "ref": "R37",
+  "fp": "Resistor_SMD:R_0603_1608Metric",
+  "value": "330",
+  "mpn": "0603WAF3300T5E",
+  "lcsc": "",
+  "note": "",
+  "bom": true
+ },
+ {
+  "ref": "R38",
+  "fp": "Resistor_SMD:R_0603_1608Metric",
+  "value": "330",
+  "mpn": "0603WAF3300T5E",
+  "lcsc": "",
+  "note": "",
+  "bom": true
+ },
+ {
+  "ref": "TP1",
+  "fp": "TestPoint:TestPoint_Pad_1.0x1.0mm",
+  "value": "VSYS",
+  "mpn": "",
+  "lcsc": "",
+  "note": "",
+  "bom": false
+ },
+ {
+  "ref": "TP2",
+  "fp": "TestPoint:TestPoint_Pad_1.0x1.0mm",
+  "value": "3V3_D",
+  "mpn": "",
+  "lcsc": "",
+  "note": "",
+  "bom": false
+ },
+ {
+  "ref": "TP3",
+  "fp": "TestPoint:TestPoint_Pad_1.0x1.0mm",
+  "value": "1V8",
+  "mpn": "",
+  "lcsc": "",
+  "note": "",
+  "bom": false
+ },
+ {
+  "ref": "TP4",
+  "fp": "TestPoint:TestPoint_Pad_1.0x1.0mm",
+  "value": "CSYNC_DEC",
+  "mpn": "",
+  "lcsc": "",
+  "note": "",
+  "bom": false
+ },
+ {
+  "ref": "TP5",
+  "fp": "TestPoint:TestPoint_Pad_1.0x1.0mm",
+  "value": "GND",
+  "mpn": "",
+  "lcsc": "",
+  "note": "",
+  "bom": false
+ },
+ {
+  "ref": "H1",
+  "fp": "MountingHole:MountingHole_3.2mm_M3",
+  "value": "M3",
+  "mpn": "",
+  "lcsc": "",
+  "note": "",
+  "bom": false
+ },
+ {
+  "ref": "H2",
+  "fp": "MountingHole:MountingHole_3.2mm_M3",
+  "value": "M3",
+  "mpn": "",
+  "lcsc": "",
+  "note": "",
+  "bom": false
+ },
+ {
+  "ref": "H3",
+  "fp": "MountingHole:MountingHole_3.2mm_M3",
+  "value": "M3",
+  "mpn": "",
+  "lcsc": "",
+  "note": "",
+  "bom": false
+ },
+ {
+  "ref": "H4",
+  "fp": "MountingHole:MountingHole_3.2mm_M3",
+  "value": "M3",
+  "mpn": "",
+  "lcsc": "",
+  "note": "",
+  "bom": false
+ }
+]
