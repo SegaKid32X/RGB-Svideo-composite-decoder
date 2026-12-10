@@ -1,53 +1,58 @@
-# A2M6014 (AppleColor RGB) composite / S-Video board - controller firmware
-# MicroPython for the Raspberry Pi Pico. Copy this file to the Pico as  main.py
-# (Thonny: open it, File > Save as... > Raspberry Pi Pico > main.py).
+# Composite / S-Video -> RGB SCART decoder, rev 2.0 - controller firmware (MicroPython)
 #
-# What it does
-#   * brings up the TVP5150AM1 decoder and the ADV7391 encoder over I2C
-#   * picks composite or S-Video automatically (S-Video wins if both are live)
-#   * watches the IIgs composite sync and the decoder lock and drives the
-#     SN74CBT3257 source switch:  switch up = IIgs, down = Video, centre = Auto
-#   * makes the decoded picture's composite sync match the IIgs sync polarity
+# Runs on the Raspberry Pi Pico, Pico W, Pico 2, Pico 2 W and pin-compatible 40-pin clones
+# (AliExpress purple USB-C RP2040 boards, YD-RP2040 and the like). It only uses machine.Pin,
+# machine.I2C and machine.WDT - no chip-specific registers - so the same file works on RP2040 and
+# RP2350 boards. Flash the MicroPython UF2 for your board's chip ("Raspberry Pi Pico" build for
+# RP2040, "Raspberry Pi Pico 2" build for RP2350), then save this file to the board as  main.py
+# (Thonny: File > Save as... > Raspberry Pi Pico > main.py).
 #
-# Serial console (Thonny shell) prints a status line every 2 s while DEBUG = True.
-# Ctrl-C stops the loop; you can then call tvp_w(), adv_w(), status() by hand.
+# Button   short press   switch to the other input and stay there (manual)
+#          hold 1.5 s    back to Auto (both LEDs flash twice)
+#          hold 5 s      picture-position mode, LEDs blink alternately:
+#                          short press = move the picture one step one way,
+#                          hold        = move it the other way (repeats while held),
+#                          leave it 8 s = save and exit (LEDs flash three times)
+# LEDs     solid = that input is selected and has a signal; blinking = selected, no signal yet
+#
+# The USB serial console (Thonny shell) prints a status line every 2 s while DEBUG = True.
+# Ctrl-C stops the loop but the chips keep running, so you can poke them live:
+#   hpos(0x78)   move the picture (HSYNC start), save_hpos() keeps it
+#   status()     tvp_w(reg, val) / tvp_r(reg) / adv_w(reg, val) / adv_r(reg)
 
-from machine import Pin, I2C, mem32, WDT
-import time, rp2
+from machine import Pin, I2C, WDT
+import time
 
 # ------------------------------------------------------------------ settings --
-HSYNC_START = 0x8A      # TVP5150 reg 0x16, 0x80 = no shift, 1 step = 4 pixel clocks.
-                        # Moves the decoded picture left/right against the sync.
-                        # The ADV7391 adds ~3 us of pipeline delay, which this
-                        # compensates. Tune by +/-1 until it lines up with the IIgs.
-CSYNC_MODE = 'xor'      # 'xor' = gates U9/U10 (JP1 1-2, as shipped)
-                        # 'pio' = Pico makes an AND-type csync on GP20 (cut JP1 1-2, bridge 2-3)
-CSYNC_NEGATIVE = None   # None = learn from the IIgs sync (default negative); True/False forces it
-AUTO_POLICY = 'last'    # 'last': the source that came on most recently wins
-                        # 'iigs': IIgs whenever its sync is present
+HSYNC_START = 0x76      # TVP5150 reg 0x16, picture position against the sync. 0x80 = TI default;
+                        # each step below 0x80 delays the sync by 4 pixel clocks, above 0x80 advances it.
+                        # The ADV7391 delays the RGB by ~84 x 27 MHz clocks (~3 us), so the sync
+                        # needs ~10 steps of delay. Fine-tune with the button (position mode) or
+                        # hpos() in the shell; a saved value (hpos.txt) overrides this one.
+PREFER = 'svideo'       # 'svideo' or 'composite': which one Auto picks when both have a signal
+EXTRA_STANDARDS = True  # True: also auto-detect PAL-M, PAL-N and NTSC 4.43 (TI masks these by
+                        # default). Set False if an NTSC source ever decodes black-and-white.
 DEBUG = True            # status line every 2 s on the USB serial console
-USE_WATCHDOG = False    # set True once tuned: resets the Pico if the loop ever hangs
-                        # (with it on, Ctrl-C in Thonny reboots the Pico 8 s later)
+USE_WATCHDOG = False    # True once it all works: reboots the board if the loop ever hangs
+                        # (with it on, Ctrl-C in Thonny reboots the board 8 s later)
 
 # ------------------------------------------------------------------ pins ------
 TVP_ADDR, ADV_ADDR = 0x5C, 0x2A          # 0xB8 / 0x54 in 8-bit notation
 i2c = I2C(0, sda=Pin(4), scl=Pin(5), freq=100_000)
-tvp_reset = Pin(6, Pin.OUT, value=0)
+tvp_reset = Pin(6, Pin.OUT, value=0)     # R9 pulls it low (reset) until this runs
 tvp_pdn = Pin(7, Pin.OUT, value=1)
-adv_reset = Pin(8, Pin.OUT, value=0)
-src_sel = Pin(9, Pin.OUT, value=0)       # 0 = IIgs, 1 = decoder
+adv_reset = Pin(8, Pin.OUT, value=0)     # R24 pulls it low (reset) until this runs
 vin_sel = Pin(10, Pin.OUT, value=0)      # 0 = composite on AIP1B, 1 = S-Video chroma on AIP1B
 csync_pol = Pin(11, Pin.OUT, value=1)
-sw_iigs = Pin(14, Pin.IN, Pin.PULL_UP)
-sw_vid = Pin(15, Pin.IN, Pin.PULL_UP)
-led_iigs = Pin(16, Pin.OUT, value=0)
-led_vid = Pin(17, Pin.OUT, value=0)
+button = Pin(14, Pin.IN, Pin.PULL_UP)    # SW1 and the panel header, active low
+led_sv = Pin(16, Pin.OUT, value=0)
+led_cv = Pin(17, Pin.OUT, value=0)
 tvp_hs = Pin(18, Pin.IN)
 tvp_vs = Pin(19, Pin.IN)
-Pin(20, Pin.IN)                          # CSYNC_PIO stays high-Z unless CSYNC_MODE = 'pio'
-Pin(21, Pin.IN); Pin(22, Pin.IN)         # ADV7391 HSYNC/VSYNC (spare)
+Pin(21, Pin.IN, Pin.PULL_UP); Pin(22, Pin.IN, Pin.PULL_UP)   # ADV7391 HSYNC/VSYNC, spare
 
-IIGS, VIDEO = 0, 1
+SVIDEO, COMPOSITE = 1, 0
+NAME = {SVIDEO: 'S-Video', COMPOSITE: 'composite'}
 
 # ------------------------------------------------------------------ i2c -------
 def tvp_w(reg, val): i2c.writeto_mem(TVP_ADDR, reg, bytes([val]))
@@ -58,256 +63,266 @@ def adv_r(reg): return i2c.readfrom_mem(ADV_ADDR, reg, 1)[0]
 def log(*a):
     if DEBUG: print(*a)
 
-# ------------------------------------------------------------------ IIgs sync detect --
-# GP13 (IIGS_DET) is PWM slice 6 channel B. In "count rising edges of B" mode the
-# slice counter becomes a hardware edge counter, so 15.7 kHz costs no CPU time.
-_RESETS = 0x4000C000
-_PWM6 = 0x40050000 + 6 * 0x14
-_GPIO13_CTRL = 0x40014000 + 13 * 8 + 4
-_SIO_IN = 0xD0000004
+# ------------------------------------------------------------------ picture position --
+HPOS_FILE = 'hpos.txt'
 
-def edge_counter_init():
-    Pin(13, Pin.IN)                              # pad: input enabled
-    mem32[_RESETS + 0x3000] = 1 << 14            # take the PWM block out of reset
-    while not mem32[_RESETS + 8] & (1 << 14): pass
-    mem32[_GPIO13_CTRL] = 4                      # FUNCSEL = PWM
-    mem32[_PWM6 + 0x00] = 0                      # CSR off while configuring
-    mem32[_PWM6 + 0x04] = 1 << 4                 # DIV = 1.0
-    mem32[_PWM6 + 0x10] = 0xFFFF                 # TOP
-    mem32[_PWM6 + 0x08] = 0                      # CTR
-    mem32[_PWM6 + 0x00] = (2 << 4) | 1           # DIVMODE = rising edges of B, EN
+def load_hpos():
+    try:
+        with open(HPOS_FILE) as f:
+            return max(0x40, min(0xC0, int(f.read().strip())))
+    except (OSError, ValueError):
+        return HSYNC_START
 
-def iigs_edges(ms=50):
-    mem32[_PWM6 + 0x08] = 0
-    time.sleep_ms(ms)
-    return mem32[_PWM6 + 0x08] & 0xFFFF
+hpos_val = load_hpos()
 
-def iigs_present():
-    n = iigs_edges(50)                           # 15.7 kHz -> ~787 edges in 50 ms
-    return 500 < n < 1250, n
+def hpos(v=None):
+    """Set (and return) the HSYNC start register live. save_hpos() makes it stick."""
+    global hpos_val
+    if v is not None:
+        hpos_val = max(0x40, min(0xC0, v))
+        tvp_w(0x16, hpos_val)
+    return hpos_val
 
-def iigs_negative():
-    """True if the IIgs sync idles high (negative-going pulses)."""
-    hi = 0
-    for _ in range(4000):
-        hi += (mem32[_SIO_IN] >> 13) & 1
-    return hi > 2000
+def save_hpos():
+    try:
+        with open(HPOS_FILE, 'w') as f:
+            f.write('%d\n' % hpos_val)
+        log('saved picture position 0x%02X' % hpos_val)
+    except OSError as e:
+        log('could not save', HPOS_FILE, e)
 
 # ------------------------------------------------------------------ decoder ----
-SVIDEO, COMPOSITE = 1, 0
-cur_input = None
+cur_input = SVIDEO if PREFER == 'svideo' else COMPOSITE
 
 def tvp_init():
     tvp_pdn.value(1)
-    tvp_reset.value(0); time.sleep_ms(25)        # >= 20 ms after supplies are up
+    tvp_reset.value(0); time.sleep_ms(25)        # >= 20 ms after the supplies are up
     tvp_reset.value(1); time.sleep_ms(2)         # >= 200 us before I2C
-    tvp_w(0x03, 0x0D)        # enable YOUT[7:0], sync outputs and SCLK
-    tvp_w(0x0D, 0x07)        # 8-bit 4:2:2 ITU-R BT.656, embedded syncs, BT.601 code range
-    tvp_w(0x04, 0xC0)        # unmask all standards for autoswitch
-    tvp_w(0x28, 0x00)        # standard = autoswitch
-    tvp_w(0x16, HSYNC_START) # HSYNC position (compensates the encoder pipeline)
-    select_input(SVIDEO)
+    tvp_w(0x03, 0x0D)        # enable YOUT[7:0], HSYNC/VSYNC outputs and SCLK
+    tvp_w(0x0D, 0x07)        # 8-bit 4:2:2 ITU-R BT.656 with embedded syncs, BT.601 code range
+    tvp_w(0x04, 0xC0 if EXTRA_STANDARDS else 0xDC)   # autoswitch mask (0xDC = TI default)
+    tvp_w(0x28, 0x00)        # video standard = autoswitch
+    tvp_w(0x16, hpos_val)    # HSYNC start (picture position)
+    select_input(cur_input)
 
 def select_input(which):
     global cur_input
     cur_input = which
     if which == SVIDEO:
-        vin_sel.value(1); tvp_w(0x00, 0x01)      # AIP1A = Y, AIP1B = C
+        vin_sel.value(1); tvp_w(0x00, 0x01)      # S-Video: Y on AIP1A, C on AIP1B
     else:
         vin_sel.value(0); tvp_w(0x00, 0x02)      # composite on AIP1B
 
 def tvp_locked():
-    s = tvp_r(0x88)
-    return (s & 0x06) == 0x06                    # H and V lock
+    return (tvp_r(0x88) & 0x06) == 0x06          # horizontal and vertical lock
 
 def tvp_625():
-    std = tvp_r(0x8C) & 0x0F
-    return std in (0b0011, 0b0111, 0b1011)       # PAL B/G/H/I/N, PAL Nc, SECAM -> 625 lines
+    return (tvp_r(0x8C) & 0x0F) in (0b0011, 0b0111, 0b1011)   # PAL B/D/G/H/I/N, PAL-Nc, SECAM
 
-def find_input():
-    """Try S-Video, then composite. Returns True if something locked."""
-    for which in (SVIDEO, COMPOSITE):
+def wait_lock(ms=400):
+    for _ in range(ms // 50):
+        time.sleep_ms(50)
+        if not button.value():                   # let a button press interrupt the scan
+            return False
+        if tvp_locked():
+            return True
+    return False
+
+def scan():
+    """Auto mode: try the preferred input, then the other. Returns True if one locked."""
+    first = SVIDEO if PREFER == 'svideo' else COMPOSITE
+    for which in (first, 1 - first):
+        if not button.value():
+            return False
         select_input(which)
-        for _ in range(8):                       # up to ~400 ms to lock
-            time.sleep_ms(50)
-            if tvp_locked():
-                return True
+        if wait_lock():
+            return True
     return False
 
 # ------------------------------------------------------------------ encoder ----
 adv_625 = None
 
 def adv_init():
+    global adv_625
+    adv_625 = None
+    adv_reset.value(0); time.sleep_ms(2)
     adv_reset.value(1); time.sleep_ms(5)
     adv_w(0x17, 0x02)        # software reset
     time.sleep_ms(2)
-    adv_w(0x00, 0x1C)        # DACs 1-3 on, PLL on
-    adv_w(0x01, 0x00)        # SD input mode (8-bit BT.656, slave to EAV/SAV)
+    adv_w(0x00, 0x1C)        # DACs 1-3 on, PLL on (16x oversampling)
+    adv_w(0x01, 0x00)        # SD input mode: 8-bit BT.656, slave to the EAV/SAV codes
     adv_standard(False)
-    adv_w(0x82, 0xC1)        # component (RGB) out, no pedestal, PrPb SSAF on
+    adv_w(0x82, 0xC1)        # component out (not CVBS/Y-C), no pedestal, PrPb SSAF on
     r = adv_r(0x02)
-    adv_w(0x02, r & ~0x30)   # RGB (not YPrPb), no sync on RGB
+    adv_w(0x02, r & ~0x30)   # RGB (not YPrPb), no sync on the RGB outputs
 
 def adv_standard(is625):
     global adv_625
     if is625 != adv_625:
         adv_w(0x80, 0x11 if is625 else 0x10)     # PAL B/D/G/H/I or NTSC; SSAF luma, 1.3 MHz chroma
         adv_625 = is625
+        log('encoder set to', '625 lines (PAL/SECAM)' if is625 else '525 lines (NTSC)')
 
 # ------------------------------------------------------------------ csync ------
-want_negative = True
-
 def set_csync_polarity():
-    """XOR mode: choose CSYNC_POL so the decoded csync idles at the wanted level."""
-    if CSYNC_MODE != 'xor':
-        return
+    """Pick CSYNC_POL so the XOR'd csync idles high (negative-going sync, as SCART expects)."""
     hs = vs = 0
     for _ in range(2000):
         hs += tvp_hs.value(); vs += tvp_vs.value()
-    hs_idle, vs_idle = int(hs > 1000), int(vs > 1000)
-    idle_xor = hs_idle ^ vs_idle
-    # CSYNC_XOR idle = idle_xor ^ POL; negative sync wants it to idle high
-    csync_pol.value((1 ^ idle_xor) if want_negative else idle_xor)
+    idle = int(hs > 1000) ^ int(vs > 1000)       # XOR output level between sync pulses
+    csync_pol.value(1 ^ idle)                    # CSYNC = HS ^ VS ^ POL -> idle high
 
-@rp2.asm_pio(set_init=rp2.PIO.OUT_HIGH, out_init=rp2.PIO.OUT_HIGH)
-def csync_and():
-    wrap_target()
-    label("top")
-    jmp(pin, "follow")      # VS inactive (high after normalising) -> follow HS
-    set(pins, 0)            # VS active -> sync active
-    jmp("top")
-    label("follow")
-    mov(pins, pins)         # copy HS (in_base) to the output
-    wrap()
+# ------------------------------------------------------------------ button -----
+_b_t0 = None     # press start time, None when released
+_b_stage = 0     # 0 = under 1.5 s, 1 = past 1.5 s, 2 = past 5 s, 3 = swallow until release
+_b_next = 0
 
-_sm = None
-def pio_csync_start():
-    """AND-type csync on GP20: inputs normalised to active-low, output inverted if positive."""
-    global _sm
-    for gp in (18, 19):                                     # sample the raw pins first
-        a = 0x40014000 + gp * 8 + 4
-        mem32[a] = mem32[a] & ~(3 << 16)
-    hs = sum(tvp_hs.value() for _ in range(2000)) > 1000   # idles high -> active low
-    vs = sum(tvp_vs.value() for _ in range(2000)) > 1000
-    for gp, idle_high in ((18, hs), (19, vs)):
-        a = 0x40014000 + gp * 8 + 4
-        mem32[a] = (mem32[a] & ~(3 << 16)) | ((0 if idle_high else 1) << 16)   # INOVER
-    if _sm is None:
-        _sm = rp2.StateMachine(0, csync_and, freq=125_000_000, in_base=Pin(18),
-                               out_base=Pin(20), set_base=Pin(20), jmp_pin=Pin(19))
-        _sm.active(1)
-    a = 0x40014000 + 20 * 8 + 4
-    mem32[a] = (mem32[a] & ~(3 << 8)) | ((0 if want_negative else 1) << 8)       # OUTOVER
+def poll_button(now):
+    """Returns 'short' (released before 1.5 s), 'long' (reached 1.5 s), 'longer' (reached 5 s),
+    'repeat' (every 0.3 s while held past 1.5 s) or None."""
+    global _b_t0, _b_stage, _b_next
+    if not button.value():
+        if _b_t0 is None:
+            _b_t0, _b_stage = now, 0
+            return None
+        held = time.ticks_diff(now, _b_t0)
+        if _b_stage == 0 and held >= 1500:
+            _b_stage, _b_next = 1, time.ticks_add(now, 300)
+            return 'long'
+        if _b_stage == 1 and held >= 5000:
+            _b_stage = 2
+            return 'longer'
+        if _b_stage in (1, 2) and time.ticks_diff(now, _b_next) >= 0:
+            _b_next = time.ticks_add(now, 300)
+            return 'repeat'
+        return None
+    if _b_t0 is not None:
+        held, stage = time.ticks_diff(now, _b_t0), _b_stage
+        _b_t0 = None
+        if stage == 0 and held >= 30:
+            return 'short'
+    return None
 
-def apply_csync():
-    if CSYNC_MODE == 'xor':
-        set_csync_polarity()
-    else:
-        pio_csync_start()
+def swallow_press():
+    global _b_stage
+    if _b_t0 is not None:
+        _b_stage = 3
 
 # ------------------------------------------------------------------ main -------
-def switch_mode():
-    if not sw_iigs.value(): return 'iigs'
-    if not sw_vid.value(): return 'video'
-    return 'auto'
+mode = 'auto'            # 'auto', 'manual' or 'position'
 
 def status():
     try:
         s88, s8c = tvp_r(0x88), tvp_r(0x8C)
     except OSError:
-        s88 = s8c = -1
-    n = iigs_edges(50)
-    print('switch', switch_mode(), '| src', 'VIDEO' if src_sel.value() else 'IIgs',
-          '| input', 'S-Video' if cur_input == SVIDEO else 'composite',
-          '| tvp88 %02X 8C %02X' % (s88 & 0xFF, s8c & 0xFF), '| iigs edges/50ms', n,
-          '| csync_pol', csync_pol.value())
+        s88 = s8c = None
+    if s88 is None:
+        print('mode', mode, '| decoder not answering on I2C')
+        return
+    print('mode', mode, '| input', NAME[cur_input], '| tvp88 %02X 8C %02X' % (s88, s8c),
+          '| locked', (s88 & 0x06) == 0x06, '| %s lines' % (625 if adv_625 else 525),
+          '| csync_pol', csync_pol.value(), '| hpos 0x%02X' % hpos_val)
+
+def flash_both(times=2):
+    for _ in range(times):
+        led_sv.value(1); led_cv.value(1); time.sleep_ms(120)
+        led_sv.value(0); led_cv.value(0); time.sleep_ms(120)
+
+def init_chips():
+    try:
+        tvp_init(); adv_init()
+        log('TVP5150 id %02X%02X, ADV7391 answering' % (tvp_r(0x80), tvp_r(0x81)))
+        return True
+    except OSError as e:
+        try:
+            found = ', '.join('0x%02X' % a for a in i2c.scan()) or 'nothing'
+        except OSError:
+            found = 'scan failed'
+        log('I2C error during init:', e, '| answering:', found, '(want 0x5C TVP5150 and 0x2A ADV7391)')
+        return False
 
 def run():
-    global want_negative
+    global mode
     wdt = WDT(timeout=8000) if USE_WATCHDOG else None
-    edge_counter_init()
-    hw_ok = False
-    try:
-        tvp_init(); adv_init(); hw_ok = True
-        log('TVP5150 id %02X%02X  ADV7391 ok' % (tvp_r(0x80), tvp_r(0x81)))
-    except OSError as e:
-        log('I2C error during init:', e, '- check U6/U7 soldering, 3V3_D/1V8 rails')
-
-    if CSYNC_NEGATIVE is not None:
-        want_negative = CSYNC_NEGATIVE
-
-    source = IIGS
-    last = IIGS
-    iigs_prev = vid_prev = False
-    iigs_cnt = vid_cnt = 0          # debounce counters
+    hw_ok = init_chips()
+    was_locked = False
+    std_votes = 0
     next_scan = next_log = next_retry = 0
-    blink = False
+    pos_last = 0
+    prev_mode = 'auto'
     while True:
         if wdt: wdt.feed()
         now = time.ticks_ms()
 
-        # --- IIgs presence (debounced) and polarity learning
-        p, _ = iigs_present()
-        iigs_cnt = min(iigs_cnt + 1, 3) if p else max(iigs_cnt - 1, 0)
-        iigs_on = iigs_cnt >= 2 if not iigs_prev else iigs_cnt > 0
-        if iigs_on and not iigs_prev and CSYNC_NEGATIVE is None:
-            neg = iigs_negative()
-            if neg != want_negative:
-                want_negative = neg
-                if hw_ok and vid_prev:
-                    apply_csync()
+        # --- button
+        ev = poll_button(now)
+        if mode == 'position':
+            if ev in ('short', 'long', 'repeat') and hw_ok:
+                try:
+                    hpos(hpos_val + (1 if ev == 'short' else -1))
+                except OSError:
+                    hw_ok = False
+                log('picture position 0x%02X' % hpos_val)
+                pos_last = now
+            elif _b_t0 is None and time.ticks_diff(now, pos_last) > 8000:
+                save_hpos(); flash_both(3)
+                mode = prev_mode; next_scan = 0
+        elif ev == 'short' and hw_ok:
+            mode = 'manual'
+            try:
+                select_input(1 - cur_input); was_locked = False
+            except OSError:
+                hw_ok = False
+            log('manual:', NAME[cur_input])
+        elif ev == 'long':
+            mode = 'auto'; next_scan = 0
+            flash_both(); log('auto mode')
+        elif ev == 'longer':
+            prev_mode, mode, pos_last = 'auto', 'position', now
+            swallow_press(); log('picture-position mode, now 0x%02X' % hpos_val)
 
-        # --- decoder lock, input search, standard tracking
+        # --- chips: re-init if they stopped answering
         if not hw_ok and time.ticks_diff(now, next_retry) >= 0:
             next_retry = time.ticks_add(now, 5000)
-            try:
-                tvp_init(); adv_init(); hw_ok = True; log('re-init ok')
-            except OSError as e:
-                log('re-init failed:', e)
+            hw_ok = init_chips()
+            was_locked = False
+
+        # --- lock tracking, Auto scan, NTSC/PAL, csync polarity
         locked = False
         if hw_ok:
             try:
                 locked = tvp_locked()
-                if not locked and time.ticks_diff(now, next_scan) >= 0:
-                    locked = find_input()
+                if (not locked and mode == 'auto' and _b_t0 is None
+                        and time.ticks_diff(now, next_scan) >= 0):
+                    locked = scan()
                     next_scan = time.ticks_add(time.ticks_ms(), 1000)
                 if locked:
-                    adv_standard(tvp_625())
+                    want = tvp_625()
+                    if want == adv_625:
+                        std_votes = 0
+                    else:
+                        std_votes += 1
+                        if std_votes >= 3 or adv_625 is None:   # 3 reads in a row before switching
+                            adv_standard(want); std_votes = 0
+                    if not was_locked:
+                        time.sleep_ms(100); set_csync_polarity()
+                        log('locked:', NAME[cur_input])
             except OSError as e:
                 log('I2C error:', e); hw_ok = False
-        vid_cnt = min(vid_cnt + 1, 3) if locked else max(vid_cnt - 1, 0)
-        vid_on = vid_cnt >= 2 if not vid_prev else vid_cnt > 0
-        if vid_on and not vid_prev:
-            time.sleep_ms(100)
-            apply_csync()
+        was_locked = locked
 
-        # --- source decision
-        if vid_on and not vid_prev: last = VIDEO
-        if iigs_on and not iigs_prev: last = IIGS      # checked second: IIgs wins a tie
-        mode = switch_mode()
-        if mode == 'iigs':
-            source = IIGS
-        elif mode == 'video':
-            source = VIDEO
-        elif AUTO_POLICY == 'iigs':
-            source = IIGS if iigs_on or not vid_on else VIDEO
+        # --- LEDs
+        blink = (now // 250) & 1
+        if mode == 'position':
+            led_sv.value(blink); led_cv.value(1 - blink)
         else:
-            if iigs_on and vid_on: source = last
-            elif vid_on: source = VIDEO
-            else: source = IIGS
-        src_sel.value(source)
-        iigs_prev, vid_prev = iigs_on, vid_on
-
-        # --- LEDs: lit = selected; blinking = selected but no signal on it
-        blink = not blink
-        have = iigs_on if source == IIGS else vid_on
-        on = 1 if have else int(blink)
-        led_iigs.value(on if source == IIGS else 0)
-        led_vid.value(on if source == VIDEO else 0)
+            on = 1 if locked else blink
+            led_sv.value(on if cur_input == SVIDEO else 0)
+            led_cv.value(on if cur_input == COMPOSITE else 0)
 
         if DEBUG and time.ticks_diff(now, next_log) >= 0:
             status(); next_log = time.ticks_add(now, 2000)
-        time.sleep_ms(100)
+        time.sleep_ms(20)
 
 if __name__ == '__main__':
     run()

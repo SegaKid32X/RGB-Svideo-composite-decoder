@@ -5,7 +5,7 @@ src, dst = sys.argv[1], sys.argv[2]
 b = pcbnew.LoadBoard(src)
 b.SetLayerType(pcbnew.In1_Cu, pcbnew.LT_POWER)
 TOMM, FROMMM = pcbnew.ToMM, pcbnew.FromMM
-O, BW, BH = 100.0, 108.0, 69.0
+O, BW, BH = 100.0, 100.0, 80.0
 gnd = b.FindNet('GND')
 
 def P(x, y): return pcbnew.VECTOR2I(FROMMM(x + O), FROMMM(y + O))
@@ -72,7 +72,8 @@ def add_via(x, y, net, d, dr):
     b.Add(v); vias.append((x, y, d / 2, net.GetNetname()))
 
 # ---- 1. explicit power escapes (board mm) --------------------------------------------------
-ESC = [  # (ref, pad, via xy or None, also-connect (ref,pad) or None, width)
+DX, DY = 8.0, -8.0      # core offset used by gen_scart.py
+ESC = [  # (ref, pad, via xy or None, also-connect (ref,pad) or None, width)  -- rev 1.0 core coords
     ('U7', '5', (38.72, 40.30), ('C28', '1'), 0.2),     # ADV VDD (left side, inside the pixel bus)
     ('U7', '28', (42.10, 36.47), ('C29', '1'), 0.2),    # ADV VDD (top)
     ('U7', '1', None, ('C27', '1'), 0.25),              # ADV VDD_IO straight to its cap
@@ -80,6 +81,7 @@ ESC = [  # (ref, pad, via xy or None, also-connect (ref,pad) or None, width)
     ('U6', '10', (25.75, 34.00), None, 0.2),            # TVP IO_DVDD, via under the package
     ('U6', '20', (28.30, 32.20), None, 0.2),            # TVP DVDD, via under the package
 ]
+ESC = [(r, p, (v[0] + DX, v[1] + DY) if v else None, o, w) for (r, p, v, o, w) in ESC]
 for ref, num, vxy, other, w in ESC:
     p, (px, py) = padxy(ref, num); net = p.GetNet(); nn = net.GetNetname()
     if vxy:

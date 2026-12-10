@@ -6,8 +6,8 @@ pcb = sys.argv[1]; out = sys.argv[2]
 layers = sys.argv[3].split(',') if len(sys.argv) > 3 else ['F.Cu','B.Cu','In2.Cu']
 b = pcbnew.LoadBoard(pcb)
 O = 100.0
-fig, ax = plt.subplots(figsize=(16, 10.6), dpi=110)
-ax.add_patch(Rectangle((0,0),108,69,fill=False,ec='k',lw=1))
+fig, ax = plt.subplots(figsize=(14, 11.5), dpi=110)
+ax.add_patch(Rectangle((0,0),100,80,fill=False,ec='k',lw=1))
 col = {'F.Cu':'#c83232','B.Cu':'#3264c8','In2.Cu':'#c8a000','In1.Cu':'#30a030'}
 for t in b.GetTracks():
     ln = b.GetLayerName(t.GetLayer())
@@ -33,6 +33,6 @@ for f in b.GetFootprints():
     pos = f.GetPosition()
     ax.text(pcbnew.ToMM(pos.x)-O, pcbnew.ToMM(pos.y)-O, f.GetReference(), fontsize=5.5, ha='center', va='center', zorder=6,
             color='k', bbox=dict(boxstyle='round,pad=0.1', fc='white', ec='none', alpha=0.6))
-ax.set_xlim(-2,110); ax.set_ylim(71,-2); ax.set_aspect('equal'); ax.grid(True, lw=0.2)
+ax.set_xlim(-2,110); ax.set_ylim(82,-2); ax.set_aspect('equal'); ax.grid(True, lw=0.2)
 ax.set_xticks(range(0,110,5)); ax.set_yticks(range(0,80,5)); ax.tick_params(labelsize=6)
 plt.tight_layout(); plt.savefig(out); print('wrote', out)

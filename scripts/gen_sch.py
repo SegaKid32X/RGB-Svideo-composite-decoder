@@ -4,7 +4,7 @@ the routed PCB, and link every PCB footprint to its schematic symbol."""
 import json, math, sys, uuid as _uuid, pcbnew
 
 PCB, PARTS, OUT = sys.argv[1], sys.argv[2], sys.argv[3]
-PROJECT = 'a2m6014_video'
+PROJECT = 'scart_decoder'
 b = pcbnew.LoadBoard(PCB)
 parts = {p['ref']: p for p in json.load(open(PARTS))}
 U = lambda: str(_uuid.uuid4())
@@ -20,9 +20,17 @@ PIN_NAMES = {
  'SN74CBT3257': 'S 1B1 1B2 1A 2B1 2B2 2A GND 3A 3B2 3B1 4A 4B2 4B1 ~{OE} VCC',
  'AP63205WU': 'FB EN VIN GND SW BST', 'TLV755': 'IN GND EN NC OUT', 'TS5A3159A': 'NO GND NC COM V+ IN',
  '74LVC1G86': 'A B GND Y VCC', '74AHCT1G125': '~{OE} A GND Y VCC', '74LVC1G17': 'NC A GND Y VCC',
- 'SRV05-4': 'IO1 GND IO2 IO3 VP IO4', 'XTAL': 'X1 GND X2 GND',
+ 'XTAL': 'X1 GND X2 GND',
  'PICO': 'GP0 GP1 GND GP2 GP3 GP4 GP5 GND GP6 GP7 GP8 GP9 GND GP10 GP11 GP12 GP13 GND GP14 GP15 GP16 GP17 GND GP18 '
          'GP19 GP20 GP21 GND GP22 RUN GP26 GP27 AGND GP28 ADC_VREF 3V3_OUT 3V3_EN GND VSYS VBUS',
+}
+NAMED = {  # footprint keyword -> ordered (pad, pin name)
+ 'SCART': [(str(n), nm) for n, nm in zip(range(1, 22), ['AUD_R_OUT', 'AUD_R_IN', 'AUD_L_OUT', 'AUD_GND', 'B_GND', 'AUD_L_IN',
+            'B', 'STATUS', 'G_GND', 'DATA2', 'G', 'DATA1', 'R_GND', 'DATA_GND', 'R', 'BLANKING', 'VIDEO_GND',
+            'BLANK_GND', 'VIDEO_OUT', 'VIDEO_IN', 'SHIELD'])] + [('MP', 'PEGS')],
+ 'USB_C': [('A9', 'VBUS'), ('B9', 'VBUS'), ('A5', 'CC1'), ('B5', 'CC2'), ('A12', 'GND'), ('B12', 'GND'), ('S1', 'SHIELD')],
+ 'MiniDIN': [('1', 'GND_Y'), ('2', 'GND_C'), ('3', 'Y'), ('4', 'C'), ('SH', 'SHIELD')],
+ 'RCA': [('2', 'CENTRE'), ('1', 'SLEEVE')],
 }
 def kind_of(ref, val):
     for k in PIN_NAMES:
@@ -104,18 +112,19 @@ def add_lib(sym, pins, body, ref_prefix, pin_names_visible=True, two=False):
     lib.append('\n'.join(s))
 
 # ---------------------------------------------------------------- placement --------
-BLOCKS = [  # name, origin, width, member predicate
-    ('POWER  (B3 9-24 V -> 5 V buck -> LDOs)', (20, 22), 280, lambda r: r in
-        'J3 F1 D1 D2 C1 C2 U1 C3 L1 C4 C5 D3 C6 U2 C7 C8 U3 C9 C10 U4 C11 C12 FB1 C13 FB2 C14 TP1 TP2 TP3'.split()),
-    ('SOURCE SWITCH, SYNC, IIgs CONNECTORS', (315, 22), 260, lambda r: r in
-        'J1 J2 U14 U8 C45 R34 U11 C46 R35 U12 C47 R36 U9 C43 U10 C44 R33 JP1 TP4'.split()),
-    ('VIDEO INPUTS', (20, 150), 120, lambda r: r in 'J4 J5 R1 R2 R3 R4 R5 R6 C17 C48 U5 C15 R7 C16'.split()),
+BLOCKS = [  # name, origin, width, members
+    ('POWER  (USB-C 5 V -> LDOs)', (20, 22), 280, lambda r: r in
+        'J6 R40 R41 F1 D1 C1 C2 D3 C6 U2 C7 C8 U3 C9 C10 U4 C11 C12 FB1 C13 FB2 C14 TP1 TP2 TP3 TP5'.split()),
+    ('SCART OUTPUT, SYNC, BLANKING, AUDIO', (315, 22), 260, lambda r: r in
+        'J8 U9 C43 U10 C44 R33 R50 R51 JP2 R52 JP3 JP4 JP5 J4 J5 TP4'.split()),
+    ('VIDEO INPUTS', (20, 150), 120, lambda r: r in 'J1 J2 J3 R1 R2 R3 R4 R5 R6 C17 C48 U5 C15 R7 C16'.split()),
     ('DECODER  TVP5150AM1', (150, 150), 155, lambda r: r in
         'U6 Y1 C18 C19 R8 C20 C21 C22 C23 C24 C25 C26 R9 R10 R11 R12 R21'.split()),
     ('ENCODER  ADV7391 + DAC FILTERS', (315, 150), 260, lambda r: r in
         ('U7 C27 C28 C29 C30 C31 C32 C33 C34 C35 C36 R22 R23 R24 R25 R26 R27 R28 R29 R30 R31 R32 '
          'C37 C38 C39 C40 C41 C42 L2 L3 L4').split()),
-    ('CONTROLLER  Raspberry Pi Pico', (20, 290), 280, lambda r: r in 'U13 J6 J7 R37 R38 TP5'.split()),
+    ('CONTROLLER  Raspberry Pi Pico (or pin-compatible clone)', (20, 290), 280, lambda r: r in
+        'U13 SW1 D5 D6 R53 R54 J7 R55 R56'.split()),
 ]
 LABEL_W = lambda s: len(s) * 1.05 + 2.0
 
@@ -127,21 +136,28 @@ for (title, (ox, oy), width, pred) in BLOCKS:
     for it in members:
         ref, val = it['ref'], it['val']
         k = kind_of(ref, val)
-        if k:
+        nk = next((key for key in NAMED if key in it['fp']), None)
+        if nk:
+            pinlist = [p for p in NAMED[nk] if p[0] in it['pads']]
+            sym = {'SCART': 'SCART_Female', 'USB_C': 'USB_C_Power', 'MiniDIN': 'MiniDIN4_SVideo', 'RCA': 'RCA_Jack'}[nk]
+            pins, geo, body = ic_symbol(sym, pinlist); add_lib(sym, pins, body, 'J')
+            two = False
+        elif k:
             pinlist = [(n, nm) for n, nm in zip([str(i + 1) for i in range(len(PIN_NAMES[k].split()))], PIN_NAMES[k].split())]
             pinlist = [p for p in pinlist if p[0] in it['pads']]
             sym = {'TLV755': 'TLV755P', 'XTAL': 'Crystal_4pin', 'PICO': 'RPi_Pico'}.get(k, k)
             pins, geo, body = ic_symbol(sym, pinlist); add_lib(sym, pins, body, 'U' if k != 'XTAL' else 'Y')
             two = False
         elif ref.startswith('J') or ref.startswith('JP'):
-            n = len(it['pads']); sym = f'CONN_{n}' if ref.startswith('J') and not ref.startswith('JP') else 'SolderJumper_3'
+            n = len(it['pads']); sym = f'CONN_{n}' if ref.startswith('J') and not ref.startswith('JP') else f'SolderJumper_{n}'
             pins, geo, body = conn_symbol(n); add_lib(sym, pins, body, 'J' if sym.startswith('CONN') else 'JP')
             two = False
         elif ref.startswith('TP'):
             sym = 'TestPoint'; pins = [('1', '~', 0, 3.81, 270)]; geo = {'1': (0, 3.81, 'T')}; body = (-0.762, 2.54, 0.762, 1.016)
             add_lib(sym, pins, body, 'TP', two=True); two = True
         else:
-            sym = {'R': 'R', 'C': 'C', 'L': 'L', 'F': 'FB' if ref.startswith('FB') else 'Fuse', 'D': 'D'}[ref[0]]
+            sym = {'R': 'R', 'C': 'C', 'L': 'L', 'F': 'FB' if ref.startswith('FB') else 'Fuse',
+                   'D': 'LED' if 'LED' in it['fp'] else 'D', 'S': 'Switch'}[ref[0]]
             pins, geo, body = two_pin_symbol(); add_lib(sym, pins, body, ref.rstrip('0123456789'), pin_names_visible=False, two=True)
             two = True
         # footprint of the drawing incl. labels
@@ -172,9 +188,9 @@ for (title, (ox, oy), width, pred) in BLOCKS:
 # ---------------------------------------------------------------- write ---------
 o = []
 o.append(f'(kicad_sch (version 20230121) (generator eeschema)\n  (uuid {ROOT})\n  (paper "A2")')
-o.append('  (title_block (title "A2M6014 AppleColor RGB - internal composite / S-Video board") (date "2026-12-09") '
-         '(rev "1.0") (company "SegaKid32X") (comment 1 "Generated from the routed PCB netlist (gen_sch.py)") '
-         '(comment 2 "CVBS/Y-C > TVP5150AM1 > BT.656 > ADV7391 RGB > CBT3257 > C1"))')
+o.append('  (title_block (title "Composite / S-Video to RGB SCART decoder") (date "2026-12-10") '
+         '(rev "2.0") (company "SegaKid32X") (comment 1 "Generated from the routed PCB netlist (gen_sch.py)") '
+         '(comment 2 "CVBS/Y-C > TVP5150AM1 > BT.656 > ADV7391 RGB > SCART"))')
 o.append('  (lib_symbols\n' + '\n'.join(lib) + '\n  )')
 body = []
 for pl in placed:

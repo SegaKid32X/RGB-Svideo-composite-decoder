@@ -179,7 +179,7 @@
     "pinned_symbol_libs": []
   },
   "meta": {
-    "filename": "a2m6014_video.kicad_pro",
+    "filename": "scart_decoder.kicad_pro",
     "version": 1
   },
   "net_settings": {
@@ -278,27 +278,23 @@
     "netclass_patterns": [
       {
         "netclass": "Power",
-        "pattern": "VIN_RAW"
+        "pattern": "VBUS"
       },
       {
         "netclass": "Power",
-        "pattern": "VIN_F"
-      },
-      {
-        "netclass": "Power",
-        "pattern": "VIN_P"
-      },
-      {
-        "netclass": "Power",
-        "pattern": "V5_BUCK"
-      },
-      {
-        "netclass": "Power",
-        "pattern": "BUCK_SW"
+        "pattern": "V5_IN"
       },
       {
         "netclass": "Power",
         "pattern": "VSYS"
+      },
+      {
+        "netclass": "Power",
+        "pattern": "BLANK_R"
+      },
+      {
+        "netclass": "Power",
+        "pattern": "S_BLANK"
       },
       {
         "netclass": "Supply",
@@ -387,30 +383,6 @@
       {
         "netclass": "Video",
         "pattern": "B_DEC"
-      },
-      {
-        "netclass": "Video",
-        "pattern": "R_IIGS"
-      },
-      {
-        "netclass": "Video",
-        "pattern": "G_IIGS"
-      },
-      {
-        "netclass": "Video",
-        "pattern": "B_IIGS"
-      },
-      {
-        "netclass": "Video",
-        "pattern": "R_OUT"
-      },
-      {
-        "netclass": "Video",
-        "pattern": "G_OUT"
-      },
-      {
-        "netclass": "Video",
-        "pattern": "B_OUT"
       }
     ]
   },

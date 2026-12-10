@@ -7,3 +7,10 @@ _autosave-*
 *.bak
 # Python
 __pycache__/
+# generator intermediates (scripts/pipeline.sh, scripts/make_outputs.sh)
+scripts/route/
+scripts/*.kicad_pcb
+scripts/*.kicad_pro
+scripts/*.kicad_prl
+scripts/*_drc.rpt
+fabrication/gerbers/

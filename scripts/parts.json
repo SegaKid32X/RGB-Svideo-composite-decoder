@@ -1,45 +1,108 @@
 [
  {
-  "ref": "J3",
-  "fp": "Connector_JST:JST_XH_B2B-XH-A_1x02_P2.50mm_Vertical",
-  "value": "B3 IN 9-24V",
-  "mpn": "B2B-XH-A(LF)(SN)",
+  "ref": "J1",
+  "fp": "scart_decoder:MiniDIN-4_CUI_MD-40S_Horizontal",
+  "value": "S-VIDEO",
+  "mpn": "MD-40S",
   "lcsc": "",
-  "note": "From CRT board C4 pin 2 (B3) / C603+",
+  "note": "4-pin mini-DIN, right angle (Same Sky/CUI MD-40S or equivalent)",
+  "bom": true
+ },
+ {
+  "ref": "J3",
+  "fp": "scart_decoder:RCA_CUI_RCJ-04x_Horizontal",
+  "value": "VIDEO",
+  "mpn": "RCJ-044",
+  "lcsc": "",
+  "note": "RCA jack, yellow (Same Sky/CUI RCJ-044)",
+  "bom": true
+ },
+ {
+  "ref": "J4",
+  "fp": "scart_decoder:RCA_CUI_RCJ-04x_Horizontal",
+  "value": "AUDIO L",
+  "mpn": "RCJ-043",
+  "lcsc": "",
+  "note": "RCA jack, white (Same Sky/CUI RCJ-043)",
+  "bom": true
+ },
+ {
+  "ref": "J5",
+  "fp": "scart_decoder:RCA_CUI_RCJ-04x_Horizontal",
+  "value": "AUDIO R",
+  "mpn": "RCJ-042",
+  "lcsc": "",
+  "note": "RCA jack, red (Same Sky/CUI RCJ-042)",
+  "bom": true
+ },
+ {
+  "ref": "J2",
+  "fp": "Connector_JST:JST_XH_B4B-XH-A_1x04_P2.50mm_Vertical",
+  "value": "S-VIDEO AUX",
+  "mpn": "B4B-XH-A(LF)(SN)",
+  "lcsc": "",
+  "note": "optional: panel-mount S-Video jack instead of J1 (1 Y, 2 GND, 3 C, 4 GND)",
+  "bom": false
+ },
+ {
+  "ref": "J8",
+  "fp": "scart_decoder:SCART_Female_RightAngle_RGBmux14B",
+  "value": "SCART OUT",
+  "mpn": "SCART female, right angle PCB (same part as on the 1960 adapter)",
+  "lcsc": "",
+  "note": "RGB 15/11/7, csync 19 (+20), blanking 16, audio 1/3 (+2/6)",
+  "bom": true
+ },
+ {
+  "ref": "J6",
+  "fp": "Connector_USB:USB_C_Receptacle_GCT_USB4125-xx-x_6P_TopMnt_Horizontal",
+  "value": "USB-C 5V",
+  "mpn": "USB4125-GF-A",
+  "lcsc": "",
+  "note": "power only; 5.1k CC pull-downs = 5 V sink",
+  "bom": true
+ },
+ {
+  "ref": "R40",
+  "fp": "Resistor_SMD:R_0603_1608Metric",
+  "value": "5.1k",
+  "mpn": "0603WAF5101T5E",
+  "lcsc": "",
+  "note": "",
+  "bom": true
+ },
+ {
+  "ref": "R41",
+  "fp": "Resistor_SMD:R_0603_1608Metric",
+  "value": "5.1k",
+  "mpn": "0603WAF5101T5E",
+  "lcsc": "",
+  "note": "",
   "bom": true
  },
  {
   "ref": "F1",
   "fp": "Fuse:Fuse_1206_3216Metric",
-  "value": "0.5A",
-  "mpn": "0466.500NR",
+  "value": "0.5A PTC",
+  "mpn": "1206L050YR",
   "lcsc": "",
-  "note": "",
+  "note": "resettable fuse, 0.5 A hold",
   "bom": true
  },
  {
   "ref": "D1",
   "fp": "Diode_SMD:D_SMA",
-  "value": "SS34",
-  "mpn": "SS34",
+  "value": "SMAJ5.0A",
+  "mpn": "SMAJ5.0A",
   "lcsc": "",
-  "note": "",
-  "bom": true
- },
- {
-  "ref": "D2",
-  "fp": "Diode_SMD:D_SMA",
-  "value": "SMAJ24A",
-  "mpn": "SMAJ24A",
-  "lcsc": "",
-  "note": "",
+  "note": "TVS, cathode to +5 V",
   "bom": true
  },
  {
   "ref": "C1",
-  "fp": "Capacitor_SMD:C_1206_3216Metric",
-  "value": "10uF 50V",
-  "mpn": "CL31A106KBHNNNE",
+  "fp": "Capacitor_SMD:C_0805_2012Metric",
+  "value": "22uF",
+  "mpn": "CL21A226MAQNNNE",
   "lcsc": "",
   "note": "",
   "bom": true
@@ -54,57 +117,12 @@
   "bom": true
  },
  {
-  "ref": "U1",
-  "fp": "Package_TO_SOT_SMD:TSOT-23-6",
-  "value": "AP63205WU",
-  "mpn": "AP63205WU-7",
-  "lcsc": "",
-  "note": "",
-  "bom": true
- },
- {
-  "ref": "C3",
-  "fp": "Capacitor_SMD:C_0603_1608Metric",
-  "value": "100nF",
-  "mpn": "CL10B104KB8NNNC",
-  "lcsc": "",
-  "note": "",
-  "bom": true
- },
- {
-  "ref": "L1",
-  "fp": "Inductor_SMD:L_Taiyo-Yuden_NR-40xx",
-  "value": "4.7uH",
-  "mpn": "NR4018T4R7M",
-  "lcsc": "",
-  "note": "",
-  "bom": true
- },
- {
-  "ref": "C4",
-  "fp": "Capacitor_SMD:C_0805_2012Metric",
-  "value": "22uF",
-  "mpn": "CL21A226MAQNNNE",
-  "lcsc": "",
-  "note": "",
-  "bom": true
- },
- {
-  "ref": "C5",
-  "fp": "Capacitor_SMD:C_0805_2012Metric",
-  "value": "22uF",
-  "mpn": "CL21A226MAQNNNE",
-  "lcsc": "",
-  "note": "",
-  "bom": true
- },
- {
   "ref": "D3",
   "fp": "Diode_SMD:D_SOD-123",
   "value": "B5819W",
   "mpn": "B5819W",
   "lcsc": "",
-  "note": "",
+  "note": "Schottky OR with the Pico USB",
   "bom": true
  },
  {
@@ -234,25 +252,7 @@
   "bom": true
  },
  {
-  "ref": "J4",
-  "fp": "Connector_JST:JST_XH_B2B-XH-A_1x02_P2.50mm_Vertical",
-  "value": "COMPOSITE",
-  "mpn": "B2B-XH-A(LF)(SN)",
-  "lcsc": "",
-  "note": "To rear RCA jack (coax)",
-  "bom": true
- },
- {
-  "ref": "J5",
-  "fp": "Connector_JST:JST_XH_B4B-XH-A_1x04_P2.50mm_Vertical",
-  "value": "S-VIDEO",
-  "mpn": "B4B-XH-A(LF)(SN)",
-  "lcsc": "",
-  "note": "J5 1=Y 2=GND 3=C 4=GND; mini-DIN Y=pin3 C=pin4 GND=pins1,2",
-  "bom": true
- },
- {
-  "ref": "R1",
+  "ref": "R5",
   "fp": "Resistor_SMD:R_0603_1608Metric",
   "value": "37.4",
   "mpn": "RC0603FR-0737R4L",
@@ -261,7 +261,7 @@
   "bom": true
  },
  {
-  "ref": "R2",
+  "ref": "R6",
   "fp": "Resistor_SMD:R_0603_1608Metric",
   "value": "37.4",
   "mpn": "RC0603FR-0737R4L",
@@ -288,7 +288,7 @@
   "bom": true
  },
  {
-  "ref": "R5",
+  "ref": "R1",
   "fp": "Resistor_SMD:R_0603_1608Metric",
   "value": "37.4",
   "mpn": "RC0603FR-0737R4L",
@@ -297,12 +297,39 @@
   "bom": true
  },
  {
-  "ref": "R6",
+  "ref": "R2",
   "fp": "Resistor_SMD:R_0603_1608Metric",
   "value": "37.4",
   "mpn": "RC0603FR-0737R4L",
   "lcsc": "",
   "note": "",
+  "bom": true
+ },
+ {
+  "ref": "C48",
+  "fp": "Capacitor_SMD:C_0603_1608Metric",
+  "value": "100nF",
+  "mpn": "CL10B104KB8NNNC",
+  "lcsc": "",
+  "note": "S-Video C coupling (before switch)",
+  "bom": true
+ },
+ {
+  "ref": "C16",
+  "fp": "Capacitor_SMD:C_0603_1608Metric",
+  "value": "100nF",
+  "mpn": "CL10B104KB8NNNC",
+  "lcsc": "",
+  "note": "S-Video Y -> AIP1A",
+  "bom": true
+ },
+ {
+  "ref": "C17",
+  "fp": "Capacitor_SMD:C_0603_1608Metric",
+  "value": "100nF",
+  "mpn": "CL10B104KB8NNNC",
+  "lcsc": "",
+  "note": "composite coupling (before switch)",
   "bom": true
  },
  {
@@ -330,33 +357,6 @@
   "mpn": "0603WAF1002T5E",
   "lcsc": "",
   "note": "",
-  "bom": true
- },
- {
-  "ref": "C16",
-  "fp": "Capacitor_SMD:C_0603_1608Metric",
-  "value": "100nF",
-  "mpn": "CL10B104KB8NNNC",
-  "lcsc": "",
-  "note": "S-Video Y -> AIP1A",
-  "bom": true
- },
- {
-  "ref": "C17",
-  "fp": "Capacitor_SMD:C_0603_1608Metric",
-  "value": "100nF",
-  "mpn": "CL10B104KB8NNNC",
-  "lcsc": "",
-  "note": "composite coupling (before switch)",
-  "bom": true
- },
- {
-  "ref": "C48",
-  "fp": "Capacitor_SMD:C_0603_1608Metric",
-  "value": "100nF",
-  "mpn": "CL10B104KB8NNNC",
-  "lcsc": "",
-  "note": "S-Video C coupling (before switch)",
   "bom": true
  },
  {
@@ -815,7 +815,6 @@
   "value": "74LVC1G86",
   "mpn": "SN74LVC1G86DBVR",
   "lcsc": "",
-  "note": "",
   "bom": true
  },
  {
@@ -837,165 +836,147 @@
   "bom": true
  },
  {
-  "ref": "JP1",
-  "fp": "Jumper:SolderJumper-3_P1.3mm_Bridged12_RoundedPad1.0x1.5mm",
-  "value": "CSYNC SRC",
+  "ref": "R50",
+  "fp": "Resistor_SMD:R_0603_1608Metric",
+  "value": "270",
+  "mpn": "RC0603FR-07270RL",
+  "lcsc": "",
+  "note": "csync to SCART 19",
+  "bom": true
+ },
+ {
+  "ref": "R51",
+  "fp": "Resistor_SMD:R_0603_1608Metric",
+  "value": "270",
+  "mpn": "RC0603FR-07270RL",
+  "lcsc": "",
+  "note": "csync to SCART 20",
+  "bom": true
+ },
+ {
+  "ref": "JP2",
+  "fp": "Jumper:SolderJumper-2_P1.3mm_Bridged_RoundedPad1.0x1.5mm",
+  "value": "SYNC->20",
   "mpn": "",
   "lcsc": "",
-  "note": "1-2 (default): XOR gates; 2-3: Pico PIO csync",
+  "note": "bridged: csync also on SCART 20 (straight leads)",
   "bom": false
  },
  {
-  "ref": "U8",
-  "fp": "Package_SO:SOIC-16_3.9x9.9mm_P1.27mm",
-  "value": "SN74CBT3257",
-  "mpn": "SN74CBT3257DR",
-  "lcsc": "",
-  "note": "",
-  "bom": true
- },
- {
-  "ref": "C45",
-  "fp": "Capacitor_SMD:C_0603_1608Metric",
-  "value": "100nF",
-  "mpn": "CL10B104KB8NNNC",
-  "lcsc": "",
-  "note": "",
-  "bom": true
- },
- {
-  "ref": "R34",
+  "ref": "R52",
   "fp": "Resistor_SMD:R_0603_1608Metric",
-  "value": "10k",
-  "mpn": "0603WAF1002T5E",
+  "value": "120",
+  "mpn": "0603WAF1200T5E",
   "lcsc": "",
-  "note": "default = IIgs if the Pico is not running",
+  "note": "SCART 16 blanking (RGB select)",
   "bom": true
  },
  {
-  "ref": "U11",
-  "fp": "Package_TO_SOT_SMD:SOT-23-5",
-  "value": "74AHCT1G125",
-  "mpn": "SN74AHCT1G125DBVR",
+  "ref": "JP3",
+  "fp": "Jumper:SolderJumper-2_P1.3mm_Bridged_RoundedPad1.0x1.5mm",
+  "value": "BLANK",
+  "mpn": "",
   "lcsc": "",
-  "note": "",
-  "bom": true
+  "note": "bridged: drive SCART 16; cut to leave it open",
+  "bom": false
  },
  {
-  "ref": "C46",
-  "fp": "Capacitor_SMD:C_0603_1608Metric",
-  "value": "100nF",
-  "mpn": "CL10B104KB8NNNC",
+  "ref": "JP4",
+  "fp": "Jumper:SolderJumper-2_P1.3mm_Open_RoundedPad1.0x1.5mm",
+  "value": "L->6",
+  "mpn": "",
   "lcsc": "",
-  "note": "",
-  "bom": true
+  "note": "open: bridge to also put left audio on SCART 6",
+  "bom": false
  },
  {
-  "ref": "R35",
-  "fp": "Resistor_SMD:R_0603_1608Metric",
-  "value": "47",
-  "mpn": "0603WAF470JT5E",
+  "ref": "JP5",
+  "fp": "Jumper:SolderJumper-2_P1.3mm_Open_RoundedPad1.0x1.5mm",
+  "value": "R->2",
+  "mpn": "",
   "lcsc": "",
-  "note": "",
-  "bom": true
- },
- {
-  "ref": "U12",
-  "fp": "Package_TO_SOT_SMD:SOT-23-5",
-  "value": "74LVC1G17",
-  "mpn": "SN74LVC1G17DBVR",
-  "lcsc": "",
-  "note": "",
-  "bom": true
- },
- {
-  "ref": "C47",
-  "fp": "Capacitor_SMD:C_0603_1608Metric",
-  "value": "100nF",
-  "mpn": "CL10B104KB8NNNC",
-  "lcsc": "",
-  "note": "",
-  "bom": true
- },
- {
-  "ref": "R36",
-  "fp": "Resistor_SMD:R_0603_1608Metric",
-  "value": "10k",
-  "mpn": "0603WAF1002T5E",
-  "lcsc": "",
-  "note": "reads low when no IIgs",
-  "bom": true
- },
- {
-  "ref": "U14",
-  "fp": "Package_TO_SOT_SMD:SOT-23-6",
-  "value": "SRV05-4",
-  "mpn": "SRV05-4-P-T7",
-  "lcsc": "",
-  "note": "ESD on rear 15-pin lines; pin 5 (VP) deliberately unconnected",
-  "bom": true
- },
- {
-  "ref": "J1",
-  "fp": "Connector_JST:JST_XH_B9B-XH-A_1x09_P2.50mm_Vertical",
-  "value": "FROM 15-PIN (IIgs)",
-  "mpn": "B9B-XH-A(LF)(SN)",
-  "lcsc": "",
-  "note": "1 SYNC, 3 R, 5 G, 7 B, 4/6/8/9 GND, 2 NC (same as CRT board C1)",
-  "bom": true
- },
- {
-  "ref": "J2",
-  "fp": "Connector_JST:JST_XH_B9B-XH-A_1x09_P2.50mm_Vertical",
-  "value": "TO CRT BOARD C1",
-  "mpn": "B9B-XH-A(LF)(SN)",
-  "lcsc": "",
-  "note": "1 SYNC, 3 R, 5 G, 7 B, 4/6/8/9 GND, 2 NC",
-  "bom": true
+  "note": "open: bridge to also put right audio on SCART 2",
+  "bom": false
  },
  {
   "ref": "U13",
-  "fp": "a2m6014:RPi_Pico_TH",
+  "fp": "scart_decoder:RPi_Pico_TH",
   "value": "Raspberry Pi Pico",
   "mpn": "SC0915",
   "lcsc": "",
-  "note": "Raspberry Pi Pico (RP2040); hand-solder or socket",
+  "note": "Pico, Pico W, Pico 2 or any pin-compatible 40-pin clone, on 2.54 mm headers",
   "bom": true
  },
  {
-  "ref": "J6",
-  "fp": "Connector_JST:JST_XH_B3B-XH-A_1x03_P2.50mm_Vertical",
-  "value": "SWITCH",
-  "mpn": "B3B-XH-A(LF)(SN)",
+  "ref": "SW1",
+  "fp": "Button_Switch_SMD:SW_SPST_PTS645",
+  "value": "INPUT",
+  "mpn": "PTS645SM43SMTR92",
   "lcsc": "",
-  "note": "ON-OFF-ON toggle: up IIgs, centre Auto, down Video",
+  "note": "press: swap input; hold 1.5 s: Auto; hold 5 s: picture position",
+  "bom": true
+ },
+ {
+  "ref": "D5",
+  "fp": "LED_SMD:LED_0603_1608Metric",
+  "value": "S-VIDEO",
+  "mpn": "19-217/GHC-YR1S2/3T",
+  "lcsc": "",
+  "note": "green",
+  "bom": true
+ },
+ {
+  "ref": "D6",
+  "fp": "LED_SMD:LED_0603_1608Metric",
+  "value": "VIDEO",
+  "mpn": "19-217/GHC-YR1S2/3T",
+  "lcsc": "",
+  "note": "green",
+  "bom": true
+ },
+ {
+  "ref": "R53",
+  "fp": "Resistor_SMD:R_0603_1608Metric",
+  "value": "330",
+  "mpn": "0603WAF3300T5E",
+  "lcsc": "",
+  "note": "",
+  "bom": true
+ },
+ {
+  "ref": "R54",
+  "fp": "Resistor_SMD:R_0603_1608Metric",
+  "value": "330",
+  "mpn": "0603WAF3300T5E",
+  "lcsc": "",
+  "note": "",
   "bom": true
  },
  {
   "ref": "J7",
-  "fp": "Connector_JST:JST_XH_B3B-XH-A_1x03_P2.50mm_Vertical",
-  "value": "LEDS",
-  "mpn": "B3B-XH-A(LF)(SN)",
+  "fp": "Connector_JST:JST_XH_B4B-XH-A_1x04_P2.50mm_Vertical",
+  "value": "PANEL",
+  "mpn": "B4B-XH-A(LF)(SN)",
   "lcsc": "",
-  "note": "optional panel LEDs (anodes on 1/2)",
+  "note": "optional panel button (1-4) and LEDs (anodes 2/3, cathodes 4)",
+  "bom": false
+ },
+ {
+  "ref": "R55",
+  "fp": "Resistor_SMD:R_0603_1608Metric",
+  "value": "1k",
+  "mpn": "0603WAF1001T5E",
+  "lcsc": "",
+  "note": "panel LED",
   "bom": true
  },
  {
-  "ref": "R37",
+  "ref": "R56",
   "fp": "Resistor_SMD:R_0603_1608Metric",
-  "value": "330",
-  "mpn": "0603WAF3300T5E",
+  "value": "1k",
+  "mpn": "0603WAF1001T5E",
   "lcsc": "",
-  "note": "",
-  "bom": true
- },
- {
-  "ref": "R38",
-  "fp": "Resistor_SMD:R_0603_1608Metric",
-  "value": "330",
-  "mpn": "0603WAF3300T5E",
-  "lcsc": "",
-  "note": "",
+  "note": "panel LED",
   "bom": true
  },
  {
@@ -1028,7 +1009,7 @@
  {
   "ref": "TP4",
   "fp": "TestPoint:TestPoint_Pad_1.0x1.0mm",
-  "value": "CSYNC_DEC",
+  "value": "CSYNC",
   "mpn": "",
   "lcsc": "",
   "note": "",

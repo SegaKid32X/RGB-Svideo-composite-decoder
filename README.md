@@ -1,175 +1,201 @@
-# A2M6014 (AppleColor RGB) internal composite / S‑Video board — rev 1.0
+# Composite / S-Video → RGB SCART decoder (rev 2.0)
 
-![Top render](docs/render_top.png)
-
-An internal mod board for the Apple IIgs AppleColor RGB monitor (A2M6014, Mitsubishi chassis).
-It adds a composite input and an S‑Video input while the IIgs input keeps working. The board
-sits **in series with the 9‑pin RGB harness that feeds CRT‑board connector C1**. It switches
-the monitor between the IIgs and the decoded video, either automatically or from a panel switch.
+A small standalone box that turns **composite or S-Video** into **RGB + composite sync + blanking +
+audio on a SCART socket**. Use it to drive RGB monitors, SCART TVs, or SCART adapters such as the
+[Commodore 1960 SCART adapter](https://github.com/SegaKid32X/Commodore-1960-Scart).
 
 ```
-CVBS ─┐                     BT.656 8-bit              analog RGB (75 Ω, 0.7 V)
-      ├─ TVP5150AM1 ─────────────────────── ADV7391 ── LC filter ─┐
-Y/C ──┘   (decoder)    HSYNC/VSYNC → XOR → csync ─────────────────┤ SN74CBT3257  ── AHCT125 (sync) ── J2 → CRT board C1
-                                                                  │  2:1 switch
-IIgs 15-pin harness  ── J1 ── R,G,B,CSYNC ────────────────────────┘
-                                  Raspberry Pi Pico: I2C set-up, IIgs-sync detect, switch, LEDs
-Power: monitor B3 rail (9–22 V) → AP63205 5 V buck → TLV755 LDOs (3.3 V digital, 3.3 V analog, 1.8 V)
+S-Video / composite ─► TVP5150AM1 decoder ─BT.656─► ADV7391 encoder ─RGB─► SCART
+                              │ HSYNC/VSYNC ─► XOR gates ─csync─┘
+           Raspberry Pi Pico (or a pin-compatible clone) runs both chips over I²C
 ```
 
-## Status — read this first
+**Status:** designed, **not built or tested yet**.
+* The netlist was checked pin-for-pin against the schematic (350/350).
+* DRC is clean. The only remaining warnings are KiCad-library ones from the build machine.
+* The firmware runs in a simulator and compiles with MicroPython 1.29's `mpy-cross`.
+* Register values come from the TI and ADI datasheets. They haven't been confirmed on hardware.
 
-**This board has not been built or tested on a real monitor.** What has been checked:
-
-* **Layout:** 4‑layer, 108 × 69 mm. Fully routed, with 0 DRC errors and 0 unconnected pads.
-* **Schematic vs. PCB:** the schematic is generated from the routed PCB. Its exported netlist
-  matches the PCB on all 372 connected pins.
-* **Pinouts:** every IC pinout was checked against its datasheet. The drill file hit count
-  matches the board (429 holes).
-* **Firmware:** run against mocked hardware to check the source switching, polarity logic
-  and register sequence.
-
-Things that still need checking on the real monitor:
-
-1. **B3 voltage.** Taken from the schematic, not measured. Measure it before connecting anything (see Install, step 1).
-2. **HSYNC_START (picture position).** The default `0x8A` is an estimate that compensates
-   the ADV7391's ~3 µs pipeline delay. Expect to tune it by a few steps.
-3. **Sync input loading.** The schematic value for the sync input resistor (R643) was hard to
-   read. Measure the resistance from C1 pin 1 to ground; it should be in the kΩ range (see Install, step 2).
-4. **50 Hz PAL sources.** Untested. The monitor's vertical hold may or may not reach 50 Hz.
-   NTSC, 240p consoles and PAL‑60 are the expected use.
-
-Treat the first board as a prototype.
-
-## Files
-
-| Path | What |
+| Top | Bottom |
 |---|---|
-| `kicad/` | KiCad 7 project: PCB, generated schematic, project rules, Pico footprint library |
-| `fabrication/a2m6014_video_gerbers.zip` | Gerbers + Excellon drills (4 layers) |
-| `fabrication/BOM_JLC.csv`, `fabrication/CPL_JLC.csv` | JLCPCB assembly BOM and placement (SMT parts only) |
-| `fabrication/BOM_full.csv` | Every part with MPN, notes, and SMT / hand‑solder flag |
-| `docs/a2m6014_schematic.pdf` | Schematic (net‑label style, grouped by function) |
-| `firmware/main.py` | MicroPython firmware for the Pico |
-| `docs/render_top.png`, `docs/render_bottom.png` | Board renders |
-| `scripts/` | The generator pipeline used to build the board (see `scripts/README.md`) |
+| ![top](docs/render_top.png) | ![bottom](docs/render_bottom.png) |
 
-## Ordering
+Rev 1.0 was an internal board for the AppleColor RGB monitor (A2M6014), with IIgs passthrough. Rev 2.0
+replaces it with this standalone SCART box. Rev 1.0 is still in the git history (commit `c669538`).
 
-**PCB:** 4 layers, 1.6 mm, standard JLC stack‑up. The smallest drill is a **0.2 mm via**, used
-in the QFN thermal pad and nine escape vias. JLC's 4‑layer default minimum covers it. ENIG
-finish is nicer for the 0.5 mm‑pitch parts; HASL works.
+---
 
-**Assembly:** upload `BOM_JLC.csv` + `CPL_JLC.csv`. Only U6 (TVP5150AM1, C330404) and
-U7 (ADV7391, C662283) have LCSC numbers filled in. Match the rest by the MPN column; they are
-all common parts. **Check the rotation preview** on the SOT‑23‑5/6 parts, the TQFP and the QFN
-before paying; JLC's footprint zero‑rotation sometimes differs from KiCad's. If the TVP5150 or
-ADV7391 is out of stock, buy them elsewhere and hand‑solder them (hot air for the QFN).
+## Connections
 
-**Hand‑solder parts:**
-* Raspberry Pi Pico (U13). Solder it flat, or on female headers if you want it removable.
-* JST‑XH vertical headers J1–J7.
+| Edge | Connector | |
+|---|---|---|
+| left | **J1** S-Video, 4-pin mini-DIN | 1 GND(Y), 2 GND(C), 3 Y, 4 C |
+| left | **J3** VIDEO, yellow RCA | composite in, 75 Ω terminated |
+| left | **J4 / J5** AUDIO L / R, white / red RCA | passed straight through to SCART, no amplifier |
+| right | **J8** SCART OUT, female socket | wired like a source device (DVD player, VCR) |
+| bottom | **J6** USB-C | 5 V power only |
+| bottom | **U13** Pico | its USB port also powers the box, so you can set it up from one cable |
+| top | **SW1** button, **D5/D6** LEDs | |
+| top | **J7** PANEL (optional, 4-pin JST-XH) | BTN, S-Video LED, Video LED, GND, for a front-panel button and LEDs |
+| top | **J2** S-VIDEO AUX (optional, 4-pin JST-XH) | 1 Y, 2 GND, 3 C, 4 GND, to wire a panel-mount S-Video jack instead of J1 |
 
-**Panel / harness parts:**
-* Panel RCA jack (composite) and panel 4‑pin mini‑DIN (S‑Video).
-* ON‑OFF‑ON toggle switch. Optional: two LEDs (anodes to J7 pins 1/2, cathodes to pin 3;
-  330 Ω resistors are on the board).
-* JST XH housings: XHP‑9 ×2, XHP‑4, XHP‑3 ×2, XHP‑2 ×2, plus SXH‑001T‑P0.6 crimps.
-* Thin coax (RG‑174/179) for the video inputs, and 24 AWG wire.
+### SCART output pins
 
-## Connectors
+| Pin | Signal | Level / notes |
+|---|---|---|
+| 15 / 11 / 7 | Red / Green / Blue | 0.7 Vpp into 75 Ω, 75 Ω back-terminated |
+| 5 / 9 / 13 | R / G / B grounds | |
+| **19** | composite sync | the standard video-out pin; a normal SCART lead carries it to the TV's pin 20 |
+| **20** | composite sync, via **JP2** (bridged) | for straight-wired leads and adapters |
+| **16** | blanking / RGB select, via **JP3** (bridged) | ≈1.8 V into 75 Ω (spec 1–3 V), from VSYS through 120 Ω |
+| 3 / 1 | audio L / R out | |
+| 6 / 2 | audio L / R, via **JP4 / JP5** (open) | bridge these only for straight-wired leads |
+| 4, 14, 17, 18, 21, shell | ground | |
+| 8 | not connected | there's no 12 V on board, so pick the AV/RGB input on the TV yourself |
+| 10, 12 | not connected | |
 
-| Conn | Pins |
+**Cables.** Use a **fully wired** male–male SCART lead. Many cheap leads leave out pins 15/11/7 and 16,
+and those give a black or composite-only picture. A standard lead crosses 19↔20, 1↔2 and 3↔6 and
+keeps the RGB pins straight. For that, leave JP2 bridged and JP4/JP5 open, as shipped.
+
+With JP2 bridged and a standard lead, the box's pin 20 also meets the TV's video output. That's
+harmless: each side sees the other only through 270 Ω.
+
+**Sync.** Composite sync is negative-going. The firmware sets the polarity automatically. It's XOR
+type (HSYNC ⊕ VSYNC), which SCART TVs, PVMs and LM1881-based adapters accept. It comes from a 3.3 V
+LVC gate through 270 Ω:
+* about **0.7 V into a 75 Ω input** (SCART TVs, PVMs, the 1960 adapter's LM1881, which wants 0.5–2 Vpp)
+* about **3.3 V into a high-impedance input**, which clears the threshold of monitors with a TTL sync input
+
+There's no sync on green and no 5 V TTL drive into a low impedance.
+
+---
+
+## Power
+
+**USB-C, 5 V.** CC is pulled down with 5.1 kΩ, so any charger or port gives plain 5 V with no
+PD negotiation. The input goes through a 0.5 A PTC fuse, a 5 V TVS diode and a Schottky that
+OR-joins it with the Pico's USB. From there, two TLV75533 regulators (3.3 V digital and 3.3 V
+analog) and a TLV75518 (1.8 V) supply the chips.
+
+Expected draw is around 0.2 A. That's an estimate, not a measurement.
+
+---
+
+## Controller: Pico or a clone
+
+Any board with the **Raspberry Pi Pico's 40-pin layout** works: Pico, Pico W, Pico 2, Pico 2 W, and
+the AliExpress clones that copy that pinout (purple USB-C RP2040 boards, YD-RP2040 and the like).
+* The firmware uses only `machine.Pin`, `machine.I2C` and `machine.WDT`, with no chip-specific
+  registers. The same `main.py` runs on RP2040 and RP2350.
+* Only GP4–GP22, VSYS and GND are used. GP23–GP29, the on-board LED and the Pico's 3V3 pin are left
+  alone, so clones that wire those differently still work.
+
+Before you solder a clone in:
+1. **Check the pinout** against the official Pico pinout: GP0 on pin 1, GND on pins 3/8/13/18/23/28/33/38,
+   VSYS on 39, VBUS on 40. Most "Pico-compatible" boards match. Some RP2040 boards don't, for example
+   the RP2040-Zero and Pro-Micro styles, and those won't fit.
+2. **Check for the VBUS→VSYS diode.** The real Pico has a Schottky between pin 40 (VBUS) and pin 39
+   (VSYS), so its USB and the box's USB-C can be plugged in together. On a meter's diode range, red on
+   40 and black on 39 should read about 0.2–0.4 V, and the other way round should read open. If your
+   clone reads 0 V both ways, it has no diode. In that case use one USB cable at a time.
+3. **Mount it on 2.54 mm headers.** Female strips on the board make it swappable. The USB end
+   overhangs the left edge, so slightly longer clones (51–53 mm) fit.
+
+### Firmware setup
+1. Hold BOOTSEL and plug the board into a computer, then copy the MicroPython UF2 onto it:
+   * the **Raspberry Pi Pico** build for RP2040 boards
+   * the **Pico 2** build for RP2350 boards
+
+   Almost every clone boots the standard build. If yours doesn't, use the UF2 its seller links.
+2. Open [`firmware/main.py`](firmware/main.py) in Thonny, then choose
+   **File → Save as → Raspberry Pi Pico → `main.py`**.
+3. It runs on every power-up. Settings are at the top of the file:
+
+| Setting | Default | What it does |
+|---|---|---|
+| `HSYNC_START` | `0x76` | picture position against the sync (see below) |
+| `PREFER` | `'svideo'` | which input Auto picks when both have a signal |
+| `EXTRA_STANDARDS` | `True` | also auto-detect PAL-M, PAL-N and NTSC 4.43; set `False` if an NTSC source ever comes out black-and-white |
+| `DEBUG` | `True` | prints a status line every 2 s in the Thonny shell |
+| `USE_WATCHDOG` | `False` | reboots the board if the loop hangs; turn it on once everything works |
+
+### Using it
+* **Auto** (power-up default): picks S-Video if it has a signal, otherwise composite. It re-scans when
+  the signal drops. NTSC, PAL and SECAM are detected automatically, and the encoder follows.
+* **Short press:** switch to the other input and stay there (manual).
+* **Hold 1.5 s:** back to Auto. Both LEDs flash twice.
+* **Hold 5 s:** picture-position mode (see below).
+* **LEDs:** solid means that input is selected and locked. Blinking means it's selected but has no
+  signal. Alternating means position mode.
+
+### Picture position: check this first
+The sync is made from the TVP5150's HSYNC, but the ADV7391 delays the RGB by about 84 clocks
+(≈3 µs, from ADI's pipeline-delay table). `HSYNC_START = 0x76` delays the sync by 10 steps to match.
+
+TI's datasheet gives the register values but doesn't say in words which way they move the sync. So
+check the result on a screen. If the picture is off-centre or one side is cut off:
+* **With the button:** hold it 5 s, until the LEDs alternate. Each short press moves the picture one
+  step one way. Holding moves it the other way and repeats. Leave it alone for 8 s and it saves
+  (LEDs flash three times).
+* **From Thonny:** press Ctrl-C (the video keeps running), then try `hpos(0x70)`, `hpos(0x7C)` and so
+  on until it's right. Run `save_hpos()` to keep it.
+
+The saved value lives in `hpos.txt` on the Pico. Delete that file to go back to `HSYNC_START`.
+
+### Troubleshooting
+* **`I2C error during init … answering: …`** in the shell tells you which chip isn't responding:
+  `0x5C` is the TVP5150, `0x2A` is the ADV7391. Check that chip's soldering and the rails at
+  **TP1** VSYS, **TP2** 3V3_D, **TP3** 1V8 (ground is **TP5**).
+* **LEDs solid but no picture on the TV:**
+  * check that the lead is fully wired
+  * check that JP3 (blanking) is bridged
+  * select the AV/RGB input by hand (pin 8 isn't driven)
+* **Picture rolls or won't hold:** scope **TP4** (CSYNC). Also try opening JP2.
+* **Black-and-white picture from an NTSC source:** set `EXTRA_STANDARDS = False`.
+
+---
+
+## Ordering and assembly
+
+`fabrication/` has the Gerber zip, `BOM_JLC.csv` and `CPL_JLC.csv` for JLCPCB, plus `BOM_full.csv`.
+* **Board:** 4 layers, 100 × 80 mm, 1.6 mm, parts on the top side only.
+* **Ground:** In1 is a solid ground plane, and the other layers carry ground pours.
+* **Mounting:** four M3 holes.
+
+**Machine-placed parts:** the SMD parts. LCSC numbers are filled in for the TVP5150AM1 and the
+ADV7391. JLC's BOM tool matches the rest by manufacturer part number, so check each match. Also
+check stock on both video chips: ADI lists the ADV7391 as *not recommended for new designs*, so buy
+them while they're available.
+
+**Hand-soldered:**
+
+| Part | Notes |
 |---|---|
-| J1 (from IIgs 15‑pin harness) | 1 SYNC · 2 n/c · 3 R · 4 GND · 5 G · 6 GND · 7 B · 8 GND · 9 GND (same numbering as CRT‑board C1) |
-| J2 (to CRT board C1) | same as J1 |
-| J3 power | 1 = B3 (+9…22 V) · 2 = GND |
-| J4 composite | 1 = video · 2 = GND |
-| J5 S‑Video | 1 = Y · 2 = GND · 3 = C · 4 = GND (mini‑DIN: Y = pin 3, C = pin 4, GND = pins 1/2) |
-| J6 switch | 1 = IIgs (up) · 2 = GND (common) · 3 = Video (down) · centre = Auto |
-| J7 LEDs | 1 = IIgs LED + · 2 = Video LED + · 3 = GND |
-| JP1 | csync source: 1‑2 (bridged) = XOR gates · 2‑3 = Pico PIO (`CSYNC_MODE = 'pio'`) |
+| SCART socket J8 | the same right-angle part as on the 1960 adapter |
+| 3× RCA, J3–J5 | Same Sky (CUI) RCJ-044, RCJ-043 and RCJ-042 |
+| mini-DIN J1 | Same Sky (CUI) MD-40S or equivalent |
+| USB-C J6 | GCT USB4125-GF-A |
+| Pico U13 | on headers |
+| J2 and J7 | optional |
 
-## Install
+### Footprints to check before ordering
+* **SCART:** copied from the 1960 adapter, which was checked against three other footprints.
+* **RCA:** drawn from the RCJ-04x datasheet dimensions. On the jacks you buy, use a meter to confirm
+  that the **centre pin goes to pad 2** and the sleeve to pad 1. Other brands' jacks often differ.
+  The board outline already has the notches these jacks need.
+* **Mini-DIN:** drawn from the MD-40S datasheet. Pins sit in rows 8.5 and 11.0 mm behind the board
+  edge, 6.8 mm apart, with shield tabs at the front. Generic AliExpress S-Video sockets often use
+  another layout. If yours doesn't match, skip J1 and wire a panel jack to **J2**.
 
-> **CRT safety.** The anode holds charge long after power‑off. Discharge it before reaching
-> near the neck or flyback, and work unplugged. Use an isolation transformer for any live
-> measurement. Keep the board and harness well away from the flyback, the anode lead and the
-> neck board, and do **not** mount the board on the neck board.
+---
 
-1. **Measure B3** with the monitor on (careful). It's at C4 pin 2 on the CRT board, or the +
-   side of C603 (220 µF/25 V). The board wants **9–22 V** at about 100 mA. If you read
-   something else, stop: find another 9–22 V secondary rail instead.
-2. **Check the sync input.** With the monitor unplugged and the 15‑pin harness off C1,
-   measure from C1 pin 1 to ground. Expect kΩ. If it reads around 80 Ω, don't power up:
-   the sync driver (74AHCT1G125 + 47 Ω) is sized for a TTL‑style load and would be
-   overloaded, so R35 and the driver need rethinking first.
-3. **Program the Pico first.** Flash the MicroPython UF2 (hold BOOTSEL, drop the UF2 on the
-   drive). Then open `firmware/main.py` in Thonny and *Save as → Raspberry Pi Pico → main.py*.
-4. **Bench test (optional, recommended).** Power the board from the Pico's USB alone; it runs
-   the whole board.
-   * Feed composite or S‑Video in and watch the Thonny shell. You want `tvp88` with bits 1 and 2
-     set (H + V lock, e.g. `06`, `0E`, `8E`) and `src VIDEO`.
-   * You can view the output on any 15 kHz RGB set: R, G, B straight from J2, with **470 Ω in
-     series with the sync** for a SCART‑style 75 Ω sync input.
-5. **Harness.** Unplug the 15‑pin harness from C1, cut it at a convenient length, and crimp
-   XHP‑9 housings on both halves keeping the pin order:
-   * the half going to the rear 15‑pin connector → **J1**
-   * the half with the original C1 plug → **J2** (plug that back into C1)
+## Repository layout
 
-   You never need to identify the C1 connector type this way. Keep the R/G/B wires paired
-   with their ground wires.
-6. **Power.** Run J3 pin 1 to B3 and pin 2 to CRT‑board ground (the − side of C603, or a C1
-   ground pin). The 0.5 A fuse, reverse diode and 24 V TVS are on the board.
-7. **Rear panel.** Mount the RCA, mini‑DIN, switch and LEDs. Use coax for J4/J5, with the
-   shields to the GND pins. Mount the board on M3 nylon standoffs, away from the HV parts.
-8. **First power‑up.** Put the switch up (IIgs) and confirm the IIgs looks exactly as before.
-   Then try Auto and Video with a console connected.
-
-## Using it
-
-* **Switch up** = IIgs, **down** = Video, **centre** = Auto.
-* **Auto:** whichever source came on most recently wins, and it falls back to the other when
-  a source goes away. Set `AUTO_POLICY = 'iigs'` if you'd rather have the IIgs always win.
-* **Inputs:** S‑Video wins if both inputs are connected. The firmware re‑scans only when the
-  current input loses lock.
-* **LEDs:** steady means that source is selected and has signal. Blinking means it's selected
-  but has no signal.
-* **Sync polarity:** the decoded csync automatically copies the IIgs sync polarity whenever
-  the IIgs is on (negative by default). Set `CSYNC_NEGATIVE` to force it.
-
-## Tuning (`firmware/main.py`)
-
-* **`HSYNC_START`**: shifts the decoded picture horizontally against the sync, in steps of
-  4 pixel clocks.
-  * If the console picture sits off‑centre compared with the IIgs, change it by ±1–2.
-  * Ctrl‑C in Thonny, then call `tvp_w(0x16, 0x8C)` to try a value live.
-  * Then fix the constant in the file.
-* **`CSYNC_MODE = 'pio'`**: cut JP1 1‑2 and bridge 2‑3. The Pico then generates an AND‑type
-  csync (no serrations) instead of the XOR one. Try this if the top of the picture bends
-  with XOR sync.
-* **`USE_WATCHDOG = True`**: turn on once everything is tuned.
-* **Status line:** printed every 2 s on the USB serial. `tvp88` is the decoder status: bit1 H
-  lock, bit2 V lock, bit3 colour lock. `iigs edges/50ms` is about 787 when the IIgs is running.
-
-## Design notes
-
-* **Video levels.** The ADV7391 runs its DACs in full‑drive mode (RSET 510 Ω). There's a
-  75 Ω shunt at each DAC, and the monitor's own ~78 Ω input termination (10 + 68 Ω) makes up
-  the other half of the 37.5 Ω doubly‑terminated load. That gives standard 0.7 V RGB at the
-  AN5356.
-* **DAC filtering.** Each output gets a 150 pF / 1.5 µH / 150 pF filter (about 15 MHz,
-  −70 dB at 209.5 MHz). That meets the ADV7391's 16× oversampling requirement.
-* **Video inputs.** Each is terminated 37.4 + 37.4 Ω, which halves the signal into the
-  TVP5150's 0.75 Vpp range. Composite and chroma are AC‑coupled *before* the TS5A3159A
-  switch, so AC‑coupled console outputs that swing below 0 V can't reach the switch's body
-  diodes.
-* **Source switch and sync.** The SN74CBT3257 FET switch passes the IIgs signals with ~5 Ω.
-  R34 holds it on the IIgs side until the Pico boots, so the IIgs works even with no
-  firmware. Sync passes through the switch and is then re‑driven to 5 V by the 74AHCT1G125.
-* **Protection.** An SRV05‑4 guards the rear 15‑pin lines. Its VP pin is deliberately left
-  open so an IIgs that's on while the monitor is off can't back‑power the board.
-* **Register scripts.** These come from the datasheets:
-  * TVP5150AM1: 0x03 = 0x0D, 0x0D = 0x07, 0x04 = 0xC0, 0x28 = 0x00, 0x00 = input
-  * ADV7391: 0x17 = 0x02, 0x00 = 0x1C, 0x01 = 0x00, 0x80 = 0x10/0x11, 0x82 = 0xC1,
-    0x02 &= ~0x30
+| Folder | Contents |
+|---|---|
+| `kicad/` | KiCad 7 project (schematic and PCB are linked) with the custom footprint library in `kicad/lib/` |
+| `fabrication/` | Gerbers and drills (zip), BOMs, pick-and-place |
+| `docs/` | schematic PDF, renders |
+| `firmware/` | `main.py` for MicroPython |
+| `scripts/` | the Python generator that produced the board (netlist, placement, autorouting, outputs); see `scripts/README.md` |

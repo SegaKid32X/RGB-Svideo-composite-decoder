@@ -4,7 +4,7 @@ src, dst = sys.argv[1], sys.argv[2]
 b = pcbnew.LoadBoard(src)
 b.SetLayerType(pcbnew.In1_Cu, pcbnew.LT_POWER)
 TOMM, FROMMM = pcbnew.ToMM, pcbnew.FromMM
-O, BW, BH = 100.0, 108.0, 69.0
+O, BW, BH = 100.0, 100.0, 80.0
 gnd = b.FindNet('GND')
 
 # --- GND pours on the other three copper layers ---------------------------------------------
@@ -62,14 +62,26 @@ def silk(txt, x, y, size=1.0, rot=0, layer=pcbnew.F_SilkS):
     t = pcbnew.PCB_TEXT(b); t.SetText(txt); t.SetPosition(pcbnew.VECTOR2I(FROMMM(O + x), FROMMM(O + y)))
     t.SetLayer(layer); t.SetTextSize(pcbnew.VECTOR2I(FROMMM(size), FROMMM(size))); t.SetTextThickness(FROMMM(size * 0.15))
     t.SetTextAngleDegrees(rot); b.Add(t); return t
-labels = [silk('B3 IN', 11.2, 9.2, 0.9), silk('+  -', 11.2, 1.4, 0.9),
-          silk('FROM 15-PIN (IIgs)', 67.0, 1.2, 0.9), silk('S1 R3 G5 B7', 75.5, 9.6, 0.8),
-          silk('TO CRT BOARD C1', 93.0, 1.2, 0.9), silk('S1 R3 G5 B7', 101.5, 9.6, 0.8),
-          silk('CVBS', 8.6, 21.0, 0.9), silk('S-VIDEO', 4.0, 44.4, 0.9),
-          silk('Y', 7.0, 33.0, 0.8), silk('G', 7.0, 35.5, 0.8), silk('C', 7.0, 38.0, 0.8), silk('G', 7.0, 40.5, 0.8),
-          silk('IIgs', 12.0, 60.7, 0.8), silk('GND', 14.5, 60.7, 0.8), silk('VID', 17.0, 60.7, 0.8), silk('SWITCH', 14.5, 68.25, 0.8),
-          silk('IIGS', 24.0, 60.85, 0.8), silk('VID', 26.6, 60.85, 0.8), silk('GND', 29.0, 60.85, 0.8), silk('LEDS', 26.5, 68.25, 0.8),
-          silk('JP1 CSYNC: 1-2 XOR / 2-3 PICO', 44.0, 27.0, 0.8)]
+for d in b.GetDrawings():                      # keep the title clear of the RCA references
+    if isinstance(d, pcbnew.PCB_TEXT) and d.GetText().startswith('COMPOSITE'):
+        d.SetPosition(pcbnew.VECTOR2I(FROMMM(O + 31.0), FROMMM(O + 46.0)))
+labels = [silk('S-VIDEO', 13.8, 10.0, 0.8, 90),
+          silk('VIDEO', 11.4, 26.5, 0.8, 90), silk('AUDIO L', 11.4, 39.5, 0.8, 90), silk('AUDIO R', 11.4, 52.5, 0.8, 90),
+          silk('5V USB-C', 66.0, 67.8, 0.9),
+          silk('PICO or pin-compatible clone', 25.5, 66.5, 1.0), silk('on 2.54 mm headers', 25.5, 68.3, 0.9),
+          silk('< USB: firmware', 9.0, 70.5, 0.9),
+          silk('Y G C G', 20.75, 8.4, 0.8),
+          silk('BTN LS LV G', 61.75, 9.0, 0.8),
+          silk('S-VID', 48.0, 1.4, 0.8), silk('VIDEO', 52.5, 1.4, 0.8),
+          silk('B16', 72.3, 48.2, 0.8), silk('S20', 72.3, 58.6, 0.8),
+          silk('L>6', 76.5, 15.2, 0.8), silk('R>2', 76.5, 21.8, 0.8)]
+
+# the Pico's own outline runs along the board edge: drop its silk lines (fab layer keeps them)
+for f in b.GetFootprints():
+    if f.GetReference() == 'U13':
+        for g in list(f.GraphicalItems()):
+            if g.GetLayer() == pcbnew.F_SilkS and not isinstance(g, pcbnew.PCB_TEXT):
+                f.Remove(g)
 
 def box(item):
     bb = item.GetBoundingBox()
@@ -87,7 +99,7 @@ for t in b.GetTracks():
     if isinstance(t, pcbnew.PCB_VIA): obst.append(box(t))
 for t in labels: obst.append(box(t))
 
-KEEP = lambda r: (r.startswith(('U', 'J', 'Y', 'D', 'TP')) or r in ('L1', 'F1')) and r != 'JP1'
+KEEP = lambda r: r.startswith(('U', 'J', 'Y', 'D', 'TP', 'SW')) or r in ('F1',)
 moved = hidden = 0
 for f in sorted(b.GetFootprints(), key=lambda f: f.GetReference()):
     r = f.Reference(); ref = f.GetReference(); f.Value().SetVisible(False)
@@ -99,7 +111,7 @@ for f in sorted(b.GetFootprints(), key=lambda f: f.GetReference()):
     x1, y1, x2, y2 = TOMM(cb.GetX()) - O, TOMM(cb.GetY()) - O, TOMM(cb.GetRight()) - O, TOMM(cb.GetBottom()) - O
     cx, cy = (x1 + x2) / 2, (y1 + y2) / 2
     w = 0.65 * len(ref) + 0.2
-    MANUAL = {'U10': (42.6, 21.5), 'U9': (30.6, 22.5)}
+    MANUAL = {'U10': (50.6, 13.5), 'U9': (38.6, 14.5)}
     if ref in MANUAL:
         r.SetPosition(pcbnew.VECTOR2I(FROMMM(O + MANUAL[ref][0]), FROMMM(O + MANUAL[ref][1])))
         obst.append(box(r)); moved += 1; continue

@@ -4,9 +4,8 @@ b = pcbnew.LoadBoard(board)
 info = {p['ref']: p for p in json.load(open(parts_json))}
 DESC = {
  'TVP5150AM1': 'Video decoder NTSC/PAL, BT.656 out (TI)', 'ADV7391': 'SD/HD video encoder, 10-bit DACs (ADI)',
- 'SN74CBT3257': '4-bit 2:1 FET mux (source switch)', '74AHCT1G125': 'Buffer, TTL inputs, 5 V out (csync driver)',
- '74LVC1G86': 'XOR gate', '74LVC1G17': 'Schmitt buffer (IIgs sync detect)', 'TS5A3159A': 'SPDT analog switch (CVBS / chroma)',
- 'SRV05-4': 'ESD array (rear 15-pin lines)', 'AP63205WU': '5 V 2 A buck, 3.8-32 V in', 'Raspberry Pi Pico': 'RP2040 module (controller)',
+ '74LVC1G86': 'XOR gate: U9 = HSYNC xor VSYNC, U10 = polarity + csync driver', 'TS5A3159A': 'SPDT analog switch (CVBS / chroma)',
+ 'Raspberry Pi Pico': 'Controller board',
 }
 SMT_EXCLUDE = ('U13', 'J', 'TP', 'H', 'JP')
 rows = []
